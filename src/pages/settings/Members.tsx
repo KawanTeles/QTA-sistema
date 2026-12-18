@@ -57,7 +57,7 @@ export function MembersSection() {
         {members.map((m) => {
           const isSelf = m.user_id === session?.user.id;
           return (
-            <li key={m.user_id} className="flex items-center justify-between gap-3 px-4 py-3">
+            <li key={m.user_id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-noite">{m.email}</p>
                 {isSelf && <p className="text-xs text-texto-suave">Você</p>}
@@ -66,6 +66,7 @@ export function MembersSection() {
                 <select
                   value={m.role}
                   disabled={isSelf}
+                  aria-label={`Papel de ${m.email}`}
                   onChange={(e) => handleRoleChange(m.user_id, e.target.value as Role)}
                   className="h-10 rounded-sm border border-linha bg-white px-2 text-sm text-noite disabled:opacity-60"
                 >

@@ -70,10 +70,11 @@ export function CategoriesSection() {
             />
             <input
               defaultValue={c.name}
+              aria-label={`Nome da categoria ${c.name}`}
               onBlur={(e) => {
                 if (e.target.value.trim() && e.target.value !== c.name) handleRename(c.id, e.target.value.trim());
               }}
-              className="h-10 flex-1 rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite"
+              className="h-10 min-w-0 flex-1 rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite"
             />
             <button
               type="button"
@@ -99,7 +100,8 @@ export function CategoriesSection() {
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
           placeholder="Nova categoria"
-          className="h-10 flex-1 max-w-xs rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite"
+          aria-label="Nome da nova categoria"
+          className="h-10 min-w-0 flex-1 max-w-xs rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite"
         />
         <button type="button" onClick={handleCreate} className="min-h-[40px] rounded-sm border border-linha px-4 text-sm font-medium text-noite">
           Adicionar

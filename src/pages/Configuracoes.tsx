@@ -19,10 +19,10 @@ export default function Configuracoes() {
   return (
     <div className="flex min-h-full flex-col">
       <header className="border-b border-linha bg-white px-4 py-4">
-        <h1 className="text-xl font-semibold text-noite">Configurações</h1>
+        <h1 className="break-words text-xl font-semibold text-noite">Configurações</h1>
       </header>
 
-      <div className="flex gap-1 overflow-x-auto border-b border-linha bg-white px-4">
+      <div className="min-w-0 flex gap-1 overflow-x-auto border-b border-linha bg-white px-4">
         {TABS.map((t) => (
           <button
             key={t.id}

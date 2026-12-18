@@ -43,7 +43,7 @@ export default function Lista() {
   return (
     <div className="flex min-h-full flex-col">
       <header className="border-b border-linha bg-white px-4 py-4">
-        <h1 className="text-xl font-semibold text-noite">{settings?.name ?? 'QTA'}</h1>
+        <h1 className="break-words text-xl font-semibold text-noite">{settings?.name ?? 'QTA'}</h1>
       </header>
       <FilterBar />
 

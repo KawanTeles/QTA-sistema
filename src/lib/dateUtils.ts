@@ -61,3 +61,9 @@ export function buildMonthMatrix(year: number, month0: number): { iso: string; i
 export function eventCoversDate(ev: { start_date: string; end_date: string }, iso: string) {
   return ev.start_date <= iso && iso <= ev.end_date;
 }
+
+export function addDaysISO(iso: string, n: number) {
+  const d = new Date(iso + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
+  return toISODate(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+}

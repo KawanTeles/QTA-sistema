@@ -10,6 +10,7 @@ function base(props: SVGProps<SVGSVGElement>) {
     strokeWidth: 1.6,
     strokeLinecap: 'round' as const,
     strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
     ...props,
   };
 }
@@ -166,6 +167,27 @@ export function IconUsers(props: SVGProps<SVGSVGElement>) {
       <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
       <circle cx="17" cy="8" r="2.4" />
       <path d="M21.5 20c0-2.6-1.8-4.8-4.2-5.5" />
+    </svg>
+  );
+}
+
+export function IconDownload(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base(props)}>
+      <path d="M12 3v12" />
+      <path d="M7 10l5 5 5-5" />
+      <path d="M4 20h16" />
+    </svg>
+  );
+}
+
+export function IconShare(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="18" cy="5" r="2.4" />
+      <circle cx="6" cy="12" r="2.4" />
+      <circle cx="18" cy="19" r="2.4" />
+      <path d="M8.2 10.7l7.6-4.4M8.2 13.3l7.6 4.4" />
     </svg>
   );
 }

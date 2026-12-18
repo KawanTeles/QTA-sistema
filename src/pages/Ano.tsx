@@ -24,7 +24,7 @@ export default function Ano() {
   return (
     <div className="flex min-h-full flex-col">
       <header className="border-b border-linha bg-white px-4 py-4">
-        <h1 className="text-xl font-semibold text-noite">{settings?.name ?? 'QTA'}</h1>
+        <h1 className="break-words text-xl font-semibold text-noite">{settings?.name ?? 'QTA'}</h1>
       </header>
       <FilterBar />
 
@@ -58,6 +58,7 @@ export default function Ano() {
                         key={cell.iso}
                         type="button"
                         onClick={() => navigate(`/mes?y=${year}&m=${month0}`)}
+                        aria-label={`${cell.day} de ${name}${marked ? ', tem evento' : ''}`}
                         className={`flex h-7 flex-col items-center justify-center text-[11px] ${
                           cell.inMonth ? 'text-noite' : 'text-texto-leve'
                         }`}
@@ -65,7 +66,7 @@ export default function Ano() {
                         <span className={isToday ? 'flex h-5 w-5 items-center justify-center rounded-full bg-sol text-noite' : ''}>
                           {cell.day}
                         </span>
-                        <span className={`mt-0.5 h-1 w-1 rounded-full ${marked ? 'bg-brasa' : 'bg-transparent'}`} />
+                        <span aria-hidden="true" className={`mt-0.5 h-1 w-1 rounded-full ${marked ? 'bg-brasa' : 'bg-transparent'}`} />
                       </button>
                     );
                   })}

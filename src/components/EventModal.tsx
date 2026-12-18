@@ -317,6 +317,7 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
                   }
                 }}
                 placeholder="Adicionar novo responsável"
+                aria-label="Nome do novo responsável"
                 className="h-10 flex-1 rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite"
               />
               <button

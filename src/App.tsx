@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './lib/auth';
 import { supabase } from './lib/supabaseClient';
@@ -10,11 +10,15 @@ import { EventsProvider } from './lib/eventsStore';
 import { FiltersProvider } from './lib/filters';
 import { AppShell } from './components/AppShell';
 import { Skeleton } from './components/States';
+import Publico from './pages/Publico';
 import Ano from './pages/Ano';
 import Mes from './pages/Mes';
 import Lista from './pages/Lista';
 import Mais from './pages/Mais';
 import Configuracoes from './pages/Configuracoes';
+import Compartilhar from './pages/Compartilhar';
+
+const Baixar = lazy(() => import('./pages/Baixar'));
 
 function Login() {
   const [email, setEmail] = useState('');
@@ -67,41 +71,6 @@ function RequireAdmin({ children }: { children: React.ReactNode }) {
 }
 
 function AuthenticatedApp() {
-  return (
-    <ReferenceDataProvider>
-      <SettingsProvider>
-        <EventsProvider>
-          <FiltersProvider>
-            <ToastProvider>
-              <BrowserRouter>
-                <AppShell>
-                  <Routes>
-                    <Route path="/" element={<Navigate to="/lista" replace />} />
-                    <Route path="/ano" element={<Ano />} />
-                    <Route path="/mes" element={<Mes />} />
-                    <Route path="/lista" element={<Lista />} />
-                    <Route path="/mais" element={<Mais />} />
-                    <Route
-                      path="/configuracoes"
-                      element={
-                        <RequireAdmin>
-                          <Configuracoes />
-                        </RequireAdmin>
-                      }
-                    />
-                    <Route path="*" element={<Navigate to="/lista" replace />} />
-                  </Routes>
-                </AppShell>
-              </BrowserRouter>
-            </ToastProvider>
-          </FiltersProvider>
-        </EventsProvider>
-      </SettingsProvider>
-    </ReferenceDataProvider>
-  );
-}
-
-export default function App() {
   const { session, loading } = useAuth();
 
   if (loading) {
@@ -116,5 +85,61 @@ export default function App() {
     return <Login />;
   }
 
-  return <AuthenticatedApp />;
+  return (
+    <ReferenceDataProvider>
+      <SettingsProvider>
+        <EventsProvider>
+          <FiltersProvider>
+            <AppShell>
+              <Routes>
+                <Route path="/" element={<Navigate to="/lista" replace />} />
+                <Route path="/ano" element={<Ano />} />
+                <Route path="/mes" element={<Mes />} />
+                <Route path="/lista" element={<Lista />} />
+                <Route path="/mais" element={<Mais />} />
+                <Route
+                  path="/baixar"
+                  element={
+                    <Suspense fallback={<Skeleton lines={4} />}>
+                      <Baixar />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/compartilhar"
+                  element={
+                    <RequireAdmin>
+                      <Compartilhar />
+                    </RequireAdmin>
+                  }
+                />
+                <Route
+                  path="/configuracoes"
+                  element={
+                    <RequireAdmin>
+                      <Configuracoes />
+                    </RequireAdmin>
+                  }
+                />
+                <Route path="*" element={<Navigate to="/lista" replace />} />
+              </Routes>
+            </AppShell>
+          </FiltersProvider>
+        </EventsProvider>
+      </SettingsProvider>
+    </ReferenceDataProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <ToastProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/c/:token" element={<Publico />} />
+          <Route path="/*" element={<AuthenticatedApp />} />
+        </Routes>
+      </BrowserRouter>
+    </ToastProvider>
+  );
 }

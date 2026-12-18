@@ -12,44 +12,34 @@ interface AuthState {
 const AuthContext = createContext<AuthState>({ session: null, role: null, loading: true });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
-  const [role, setRole] = useState<Role | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      setSession(newSession);
-    });
-    return () => sub.subscription.unsubscribe();
-  }, []);
+  const [state, setState] = useState<AuthState>({ session: null, role: null, loading: true });
 
   useEffect(() => {
     let cancelled = false;
-    async function loadRole() {
+
+    async function resolve(session: Session | null) {
       if (!session) {
-        setRole(null);
-        setLoading(false);
+        if (!cancelled) setState({ session: null, role: null, loading: false });
         return;
       }
-      setLoading(true);
-      const { data, error } = await supabase
-        .from('members')
-        .select('role')
-        .eq('user_id', session.user.id)
-        .maybeSingle();
-      if (!cancelled) {
-        setRole(error ? null : (data?.role ?? null));
-        setLoading(false);
-      }
+      // Atualiza sessão e loading juntos para nunca renderizar com sessão nova
+      // e papel antigo (evita redirecionar telas de admin antes do papel carregar).
+      if (!cancelled) setState((prev) => ({ session, role: prev.role, loading: true }));
+      const { data, error } = await supabase.from('members').select('role').eq('user_id', session.user.id).maybeSingle();
+      if (!cancelled) setState({ session, role: error ? null : (data?.role ?? null), loading: false });
     }
-    loadRole();
+
+    supabase.auth.getSession().then(({ data }) => resolve(data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      resolve(newSession);
+    });
     return () => {
       cancelled = true;
+      sub.subscription.unsubscribe();
     };
-  }, [session]);
+  }, []);
 
-  return <AuthContext.Provider value={{ session, role, loading }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={state}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

@@ -53,10 +53,11 @@ export function ResponsiblesSection() {
           <li key={r.id} className="flex items-center gap-3 px-4 py-3">
             <input
               defaultValue={r.name}
+              aria-label={`Nome do responsável ${r.name}`}
               onBlur={(e) => {
                 if (e.target.value.trim() && e.target.value !== r.name) handleRename(r.id, e.target.value.trim());
               }}
-              className="h-10 flex-1 rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite"
+              className="h-10 min-w-0 flex-1 rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite"
             />
             <button
               type="button"
@@ -76,7 +77,8 @@ export function ResponsiblesSection() {
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
           placeholder="Novo responsável"
-          className="h-10 max-w-xs flex-1 rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite"
+          aria-label="Nome do novo responsável"
+          className="h-10 min-w-0 max-w-xs flex-1 rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite"
         />
         <button type="button" onClick={handleCreate} className="min-h-[40px] rounded-sm border border-linha px-4 text-sm font-medium text-noite">
           Adicionar

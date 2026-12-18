@@ -7,7 +7,7 @@ insert into public.categories (name, color, sort_order) values
   ('Acampamento',               '#3B6E3B', 2),
   ('Especialidade',             '#6B4FA0', 3),
   ('Classe regular',            '#2D5F8A', 4),
-  ('Evento e projeto',          '#B5651D', 5),
+  ('Evento e projeto',          '#9C5718', 5),
   ('Atividade espiritual',      '#8A4B6B', 6),
   ('Investidura',               '#1D6A5E', 7),
   ('Evento distrital/regional', '#4A5A8A', 8),
