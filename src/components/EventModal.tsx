@@ -214,7 +214,7 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-sm font-medium text-noite" htmlFor="ev-start">
               Início
@@ -308,7 +308,7 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
 
           {moreOpen && (
             <div className="mt-3 space-y-4">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-sm font-medium text-noite" htmlFor="ev-time">
                     Horário (opcional)

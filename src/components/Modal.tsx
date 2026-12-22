@@ -27,7 +27,7 @@ export function Modal({ title, onClose, children, footer }: ModalProps) {
 
   return (
     <div
-      className={`fixed inset-0 z-40 flex items-center justify-center bg-noite/40 p-4 transition-opacity duration-150 ease-standard ${
+      className={`fixed inset-0 z-40 flex items-end justify-center bg-noite/40 transition-opacity duration-150 ease-standard sm:items-center sm:p-4 ${
         shown ? 'opacity-100' : 'opacity-0'
       }`}
     >
@@ -35,7 +35,7 @@ export function Modal({ title, onClose, children, footer }: ModalProps) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`flex max-h-[85dvh] w-full max-w-lg flex-col rounded-md bg-white shadow-sm transition-all duration-150 ease-standard ${
+        className={`flex max-h-[92dvh] w-full flex-col rounded-t-md bg-white shadow-sm transition-all duration-150 ease-standard sm:max-h-[85dvh] sm:max-w-lg sm:rounded-md ${
           shown ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0'
         }`}
       >
@@ -46,7 +46,9 @@ export function Modal({ title, onClose, children, footer }: ModalProps) {
           </IconButton>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <div className="shrink-0 border-t border-linha px-5 py-4">{footer}</div>}
+        {footer && (
+          <div className="shrink-0 border-t border-linha px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">{footer}</div>
+        )}
       </div>
     </div>
   );
