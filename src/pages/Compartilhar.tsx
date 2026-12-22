@@ -4,13 +4,17 @@ import { useReferenceData } from '../lib/referenceData';
 import { useSettings } from '../lib/settingsStore';
 import { useToast } from '../components/Toast';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { Skeleton } from '../components/States';
-import { IconCopy, IconTrash } from '../components/icons';
+import { PageHeader } from '../components/PageHeader';
+import { Button } from '../components/Button';
+import { Skeleton, EmptyState } from '../components/States';
+import { IconCopy, IconTrash, IconShare } from '../components/icons';
 import type { ShareLink } from '../types/database';
 
 function publicURL(token: string) {
   return `${window.location.origin}/c/${token}`;
 }
+
+const fieldClass = 'h-11 w-full rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite';
 
 export default function Compartilhar() {
   const { categories, responsibles } = useReferenceData();
@@ -59,9 +63,9 @@ export default function Compartilhar() {
     try {
       await revokeShareLink(toRevoke);
       await reload();
-      toast('Link revogado.');
+      toast('Link desativado.');
     } catch {
-      toast('Não foi possível revogar.', 'error');
+      toast('Não foi possível desativar.', 'error');
     } finally {
       setToRevoke(null);
     }
@@ -86,36 +90,30 @@ export default function Compartilhar() {
 
   return (
     <div className="min-h-full">
-      <header className="border-b border-linha bg-white px-4 py-4">
-        <h1 className="break-words text-xl font-semibold text-noite">Compartilhar</h1>
-        <p className="mt-1 text-sm text-texto-suave">Links públicos de leitura, sem precisar de login.</p>
-      </header>
+      <PageHeader title="Compartilhar" description="Links públicos de leitura, sem precisar de login." />
 
-      <div className="space-y-3 border-b border-linha bg-white px-4 py-4">
-        <div>
-          <label className="mb-1 block text-sm font-medium text-noite" htmlFor="link-label">
-            Nome do link (opcional)
-          </label>
-          <input
-            id="link-label"
-            value={label}
-            onChange={(e) => setLabel(e.target.value)}
-            placeholder="Ex.: Agenda dos Desbravadores"
-            className="h-10 w-full max-w-sm rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite"
-          />
-        </div>
-        <div className="flex flex-wrap gap-3">
+      <div className="grid gap-6 p-4 md:grid-cols-2">
+        <div className="space-y-3 rounded-md border border-linha bg-white p-4">
+          <h2 className="text-sm font-semibold text-noite">Criar novo link</h2>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-noite" htmlFor="link-label">
+              Nome do link (opcional)
+            </label>
+            <input
+              id="link-label"
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+              placeholder="Ex.: Agenda dos Desbravadores"
+              className={fieldClass}
+            />
+            <p className="mt-1 text-xs text-texto-suave">Ajuda você a lembrar para quem enviou esse link.</p>
+          </div>
           <div>
             <label className="mb-1 block text-sm font-medium text-noite" htmlFor="link-cat">
               Filtrar por categoria (opcional)
             </label>
-            <select
-              id="link-cat"
-              value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-              className="h-10 rounded-sm border border-linha bg-white px-2 text-sm text-noite"
-            >
-              <option value="">Todas</option>
+            <select id="link-cat" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={`${fieldClass} bg-white`}>
+              <option value="">Todas as categorias</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -127,84 +125,69 @@ export default function Compartilhar() {
             <label className="mb-1 block text-sm font-medium text-noite" htmlFor="link-resp">
               Filtrar por responsável (opcional)
             </label>
-            <select
-              id="link-resp"
-              value={responsibleId}
-              onChange={(e) => setResponsibleId(e.target.value)}
-              className="h-10 rounded-sm border border-linha bg-white px-2 text-sm text-noite"
-            >
-              <option value="">Todos</option>
+            <select id="link-resp" value={responsibleId} onChange={(e) => setResponsibleId(e.target.value)} className={`${fieldClass} bg-white`}>
+              <option value="">Todos os responsáveis</option>
               {responsibles.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.name}
                 </option>
               ))}
             </select>
+            <p className="mt-1 text-xs text-texto-suave">Deixe em branco para o link mostrar todo o calendário.</p>
           </div>
+          <Button variant="primary" className="w-full" onClick={handleCreate} disabled={creating}>
+            {creating ? 'Criando...' : 'Criar link'}
+          </Button>
         </div>
-        <button
-          type="button"
-          onClick={handleCreate}
-          disabled={creating}
-          className="min-h-[44px] rounded-sm bg-sol px-5 text-sm font-semibold text-noite disabled:opacity-60"
-        >
-          {creating ? 'Criando...' : 'Criar link'}
-        </button>
-      </div>
 
-      {loading ? (
-        <Skeleton lines={3} />
-      ) : (
-        <ul className="divide-y divide-linha bg-white">
-          {links.length === 0 && <li className="px-4 py-6 text-sm text-texto-suave">Nenhum link criado ainda.</li>}
-          {links.map((link) => (
-            <li key={link.id} className="px-4 py-4">
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="truncate font-medium text-noite">{link.label || 'Link sem nome'}</p>
-                  <p className="text-xs text-texto-suave">
-                    {describeFilter(link)} {link.revoked_at && '· revogado'}
-                  </p>
-                </div>
-              </div>
-              {!link.revoked_at && (
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => copyLink(link.token)}
-                    className="flex min-h-[40px] items-center gap-1.5 rounded-sm border border-linha px-3 text-sm text-noite"
-                  >
-                    <IconCopy width={16} height={16} />
-                    Copiar link
-                  </button>
-                  <a
-                    href={whatsappLink(link.token)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex min-h-[40px] items-center gap-1.5 rounded-sm border border-linha px-3 text-sm text-noite"
-                  >
-                    Enviar pelo WhatsApp
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => setToRevoke(link.id)}
-                    className="flex min-h-[40px] items-center gap-1.5 rounded-sm border border-linha px-3 text-sm text-brasa"
-                  >
-                    <IconTrash width={16} height={16} />
-                    Revogar
-                  </button>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+        <div className="rounded-md border border-linha bg-white">
+          <h2 className="border-b border-linha px-4 py-3 text-sm font-semibold text-noite">Links ativos</h2>
+          {loading ? (
+            <Skeleton lines={3} />
+          ) : links.length === 0 ? (
+            <EmptyState icon={<IconShare width={32} height={32} />} message="Nenhum link criado ainda. Crie um para compartilhar o calendário sem exigir login." />
+          ) : (
+            <ul className="divide-y divide-linha">
+              {links.map((link) => (
+                <li key={link.id} className="px-4 py-4">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-noite">{link.label || 'Link sem nome'}</p>
+                    <p className="text-xs text-texto-suave">
+                      {describeFilter(link)} {link.revoked_at && '· desativado'}
+                    </p>
+                  </div>
+                  {!link.revoked_at && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Button variant="secondary" onClick={() => copyLink(link.token)}>
+                        <IconCopy width={16} height={16} />
+                        Copiar
+                      </Button>
+                      <a
+                        href={whatsappLink(link.token)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-linha px-4 text-sm font-semibold text-noite transition-colors duration-200 ease-standard hover:bg-fundo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol focus-visible:ring-offset-2"
+                      >
+                        WhatsApp
+                      </a>
+                      <Button variant="secondary" className="text-brasa" onClick={() => setToRevoke(link.id)}>
+                        <IconTrash width={16} height={16} />
+                        Desativar
+                      </Button>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
 
       {toRevoke && (
         <ConfirmDialog
-          title="Revogar link"
+          title="Desativar link"
           message="Quem tiver esse link não vai mais conseguir acessar o calendário por ele. Quer continuar?"
-          confirmLabel="Revogar"
+          confirmLabel="Desativar"
           danger
           onConfirm={handleRevoke}
           onCancel={() => setToRevoke(null)}

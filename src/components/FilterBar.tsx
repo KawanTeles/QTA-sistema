@@ -2,11 +2,31 @@ import { useState } from 'react';
 import { useFilters } from '../lib/filters';
 import { useReferenceData } from '../lib/referenceData';
 import { IconSearch, IconFilter, IconClose } from './icons';
+import { CategoryChip } from './CategoryChip';
 
-export function FilterBar() {
+function RemovableChip({ label, onRemove }: { label: string; onRemove: () => void }) {
+  return (
+    <span className="flex items-center gap-1 rounded-sm border border-linha bg-fundo px-2 py-1 text-xs font-medium text-noite">
+      {label}
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label={`Remover filtro ${label}`}
+        className="flex h-4 w-4 items-center justify-center rounded-full text-texto-suave hover:text-brasa focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol"
+      >
+        <IconClose width={10} height={10} />
+      </button>
+    </span>
+  );
+}
+
+export function FilterBar({ resultCount }: { resultCount?: number }) {
   const filters = useFilters();
   const { categories, responsibles } = useReferenceData();
   const [open, setOpen] = useState(false);
+
+  const activeCategoryChips = categories.filter((c) => filters.categoryIds.includes(c.id));
+  const activeResponsibleChips = responsibles.filter((r) => filters.responsibleIds.includes(r.id));
 
   return (
     <div className="border-b border-linha bg-white px-4 py-3">
@@ -24,7 +44,7 @@ export function FilterBar() {
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border ${
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border transition-colors duration-200 ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol focus-visible:ring-offset-2 ${
             filters.isActive ? 'border-noite text-noite' : 'border-linha text-texto-suave'
           }`}
           aria-label="Filtros"
@@ -33,27 +53,48 @@ export function FilterBar() {
         </button>
       </div>
 
+      {(resultCount !== undefined || filters.isActive) && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          {resultCount !== undefined && (
+            <span className="text-xs text-texto-suave">
+              {resultCount} {resultCount === 1 ? 'evento' : 'eventos'}
+            </span>
+          )}
+          {activeCategoryChips.map((c) => (
+            <RemovableChip key={c.id} label={c.name} onRemove={() => filters.toggleCategory(c.id)} />
+          ))}
+          {activeResponsibleChips.map((r) => (
+            <RemovableChip key={r.id} label={r.name} onRemove={() => filters.toggleResponsible(r.id)} />
+          ))}
+          {!filters.showHolidays && <RemovableChip label="Sem feriados" onRemove={() => filters.setShowHolidays(true)} />}
+          {filters.search.trim() && <RemovableChip label={`"${filters.search.trim()}"`} onRemove={() => filters.setSearch('')} />}
+          {filters.isActive && (
+            <button
+              type="button"
+              onClick={filters.clear}
+              className="flex items-center gap-1 text-xs font-medium text-brasa focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol"
+            >
+              <IconClose width={12} height={12} />
+              Limpar filtros
+            </button>
+          )}
+        </div>
+      )}
+
       {open && (
         <div className="mt-3 space-y-3">
           <div>
             <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-texto-suave">Categoria</p>
             <div className="flex flex-wrap gap-2">
-              {categories.map((c) => {
-                const active = filters.categoryIds.includes(c.id);
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => filters.toggleCategory(c.id)}
-                    className={`flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-medium ${
-                      active ? 'border-noite text-noite' : 'border-linha text-texto-suave'
-                    }`}
-                  >
-                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: c.color }} />
-                    {c.name}
-                  </button>
-                );
-              })}
+              {categories.map((c) => (
+                <CategoryChip
+                  key={c.id}
+                  name={c.name}
+                  color={c.color}
+                  active={filters.categoryIds.includes(c.id)}
+                  onClick={() => filters.toggleCategory(c.id)}
+                />
+              ))}
             </div>
           </div>
 
@@ -68,7 +109,7 @@ export function FilterBar() {
                       key={r.id}
                       type="button"
                       onClick={() => filters.toggleResponsible(r.id)}
-                      className={`rounded-sm border px-3 py-1.5 text-xs font-medium ${
+                      className={`rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors duration-200 ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol ${
                         active ? 'border-noite text-noite' : 'border-linha text-texto-suave'
                       }`}
                     >
@@ -89,17 +130,6 @@ export function FilterBar() {
             />
             Mostrar feriados e datas comemorativas
           </label>
-
-          {filters.isActive && (
-            <button
-              type="button"
-              onClick={filters.clear}
-              className="flex items-center gap-1 text-xs font-medium text-brasa"
-            >
-              <IconClose width={14} height={14} />
-              Limpar filtros
-            </button>
-          )}
         </div>
       )}
     </div>

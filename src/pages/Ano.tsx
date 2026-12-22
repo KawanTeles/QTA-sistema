@@ -1,14 +1,19 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FilterBar } from '../components/FilterBar';
+import { PageHeader } from '../components/PageHeader';
+import { CategoryLegend } from '../components/CategoryLegend';
 import { Skeleton, ErrorState } from '../components/States';
 import { useEvents } from '../lib/eventsStore';
+import { useReferenceData } from '../lib/referenceData';
 import { useSettings } from '../lib/settingsStore';
 import { useFilters, applyFilters } from '../lib/filters';
 import { buildMonthMatrix, eventCoversDate, MONTH_NAMES, WEEKDAY_LETTERS, todayISO } from '../lib/dateUtils';
+import type { EventWithRelations } from '../lib/api/events';
 
 export default function Ano() {
   const { events, loading, error } = useEvents();
+  const { categories } = useReferenceData();
   const { settings } = useSettings();
   const filters = useFilters();
   const navigate = useNavigate();
@@ -17,16 +22,38 @@ export default function Ano() {
   const filtered = useMemo(() => applyFilters(events, filters), [events, filters]);
   const today = todayISO();
 
-  function hasEvent(iso: string) {
-    return filtered.some((ev) => eventCoversDate(ev, iso));
+  function eventsOn(iso: string): EventWithRelations[] {
+    return filtered.filter((ev) => eventCoversDate(ev, iso));
+  }
+
+  function categoryDotsOn(iso: string): string[] {
+    const colors: string[] = [];
+    const seen = new Set<string>();
+    for (const ev of eventsOn(iso)) {
+      if (!ev.category_id || seen.has(ev.category_id)) continue;
+      const color = categories.find((c) => c.id === ev.category_id)?.color;
+      if (!color) continue;
+      seen.add(ev.category_id);
+      colors.push(color);
+      if (colors.length === 3) break;
+    }
+    return colors;
+  }
+
+  function monthEventCount(month0: number): number {
+    const matrix = buildMonthMatrix(year, month0);
+    const inMonthIsos = matrix.flat().filter((c) => c.inMonth);
+    const start = inMonthIsos[0]?.iso;
+    const end = inMonthIsos[inMonthIsos.length - 1]?.iso;
+    if (!start || !end) return 0;
+    return filtered.filter((ev) => ev.start_date <= end && ev.end_date >= start).length;
   }
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="border-b border-linha bg-white px-4 py-4">
-        <h1 className="break-words text-xl font-semibold text-noite">{settings?.name ?? 'QTA'}</h1>
-      </header>
+      <PageHeader title={settings?.name ?? 'QTA'} description="Visão geral do ano, mês a mês." />
       <FilterBar />
+      <CategoryLegend categories={categories} />
 
       {loading && <Skeleton lines={6} />}
       {error && <ErrorState message={error} />}
@@ -35,15 +62,29 @@ export default function Ano() {
         <div className="grid flex-1 grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3">
           {MONTH_NAMES.map((name, month0) => {
             const matrix = buildMonthMatrix(year, month0);
+            const count = monthEventCount(month0);
             return (
-              <div key={month0} className="rounded-md border border-linha bg-white p-3">
-                <button
-                  type="button"
-                  onClick={() => navigate(`/mes?y=${year}&m=${month0}`)}
-                  className="mb-2 text-sm font-semibold text-noite"
-                >
-                  {name}
-                </button>
+              <div
+                key={month0}
+                role="button"
+                tabIndex={0}
+                onClick={() => navigate(`/mes?y=${year}&m=${month0}`)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    navigate(`/mes?y=${year}&m=${month0}`);
+                  }
+                }}
+                className="cursor-pointer rounded-md border border-linha bg-white p-3 transition-colors duration-200 ease-standard hover:border-noite focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol"
+              >
+                <div className="mb-2 flex items-baseline justify-between gap-2">
+                  <span className="text-sm font-semibold text-noite">{name}</span>
+                  {count > 0 && (
+                    <span className="text-[11px] text-texto-suave">
+                      {count} {count === 1 ? 'evento' : 'eventos'}
+                    </span>
+                  )}
+                </div>
                 <div className="grid grid-cols-7 gap-0.5 text-center text-[10px] text-texto-leve">
                   {WEEKDAY_LETTERS.map((w, i) => (
                     <span key={i}>{w}</span>
@@ -51,23 +92,23 @@ export default function Ano() {
                 </div>
                 <div className="grid grid-cols-7 gap-0.5">
                   {matrix.flat().map((cell) => {
-                    const marked = cell.inMonth && hasEvent(cell.iso);
+                    const dots = cell.inMonth ? categoryDotsOn(cell.iso) : [];
                     const isToday = cell.iso === today;
                     return (
-                      <button
-                        key={cell.iso}
-                        type="button"
-                        onClick={() => navigate(`/mes?y=${year}&m=${month0}`)}
-                        aria-label={`${cell.day} de ${name}${marked ? ', tem evento' : ''}`}
-                        className={`flex h-7 flex-col items-center justify-center text-[11px] ${
-                          cell.inMonth ? 'text-noite' : 'text-texto-leve'
-                        }`}
-                      >
-                        <span className={isToday ? 'flex h-5 w-5 items-center justify-center rounded-full bg-sol text-noite' : ''}>
+                      <div key={cell.iso} className={`flex h-7 flex-col items-center justify-center ${cell.inMonth ? '' : 'opacity-40'}`}>
+                        <span
+                          className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] ${
+                            cell.inMonth ? 'text-noite' : 'text-texto-leve'
+                          } ${isToday ? 'ring-2 ring-sol' : ''}`}
+                        >
                           {cell.day}
                         </span>
-                        <span aria-hidden="true" className={`mt-0.5 h-1 w-1 rounded-full ${marked ? 'bg-brasa' : 'bg-transparent'}`} />
-                      </button>
+                        <span className="mt-0.5 flex h-1 items-center gap-0.5" aria-hidden="true">
+                          {dots.map((color, i) => (
+                            <span key={i} className="h-1 w-1 rounded-full" style={{ backgroundColor: color }} />
+                          ))}
+                        </span>
+                      </div>
                     );
                   })}
                 </div>

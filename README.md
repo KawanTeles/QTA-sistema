@@ -20,9 +20,11 @@ Functions), deploy na Vercel.
    npx supabase link --project-ref SEU_PROJECT_REF
    npx supabase db push --remote
    ```
-4. Implante a Edge Function que valida o link público:
+4. Implante as Edge Functions (valida o link público e permite o admin criar
+   contas com senha):
    ```
    npx supabase functions deploy public-calendar
+   npx supabase functions deploy admin-create-member
    ```
 5. (Opcional, só na primeira vez) importe os eventos da planilha de referência:
    ```
@@ -34,7 +36,15 @@ Functions), deploy na Vercel.
    ```
    npm run dev
    ```
-7. O primeiro e-mail a entrar pelo link mágico vira automaticamente Administrador.
+7. A primeira conta criada (pela tela "Criar conta") vira automaticamente
+   Administrador e já entra aprovada. Contas seguintes ficam pendentes até um
+   administrador aprovar e escolher o papel em Configurações → Membros, que
+   também é onde o administrador pode criar contas diretamente com e-mail e
+   senha, já aprovadas.
+8. No painel do Supabase, em Authentication → Sign In / Providers → Email,
+   desmarque "Confirm email" — a aprovação do administrador já controla quem
+   entra, então a confirmação por e-mail (lenta e limitada no plano grátis)
+   deixou de ser necessária.
 
 ## Scripts úteis
 

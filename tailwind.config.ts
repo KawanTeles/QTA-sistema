@@ -28,6 +28,11 @@ export default {
       },
       transitionDuration: {
         DEFAULT: '200ms',
+        250: '250ms',
+        350: '350ms',
+      },
+      transitionTimingFunction: {
+        standard: 'cubic-bezier(0.4, 0, 0.2, 1)',
       },
     },
   },

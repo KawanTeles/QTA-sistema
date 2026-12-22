@@ -5,6 +5,12 @@ export const MONTH_NAMES = [
 
 export const WEEKDAY_LETTERS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 
+export const WEEKDAY_SHORT = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+
+export function isWeekendColumn(col: number) {
+  return col === 0 || col === 6;
+}
+
 export function pad2(n: number) {
   return String(n).padStart(2, '0');
 }
@@ -26,6 +32,29 @@ export function formatShort(iso: string) {
 export function formatRange(startISO: string, endISO: string) {
   if (startISO === endISO) return formatShort(startISO);
   return `${formatShort(startISO)} a ${formatShort(endISO)}`;
+}
+
+const MONTH_ABBR = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+export function formatDayMonth(iso: string) {
+  const [, m, d] = iso.split('-');
+  return `${Number(d)} ${MONTH_ABBR[Number(m) - 1]}`;
+}
+
+/** "02 a 08 jan" no mesmo mês; "30 dez a 05 jan" quando o período cruza meses. */
+export function formatRangeShort(startISO: string, endISO: string) {
+  if (startISO === endISO) return formatDayMonth(startISO);
+  const [ys, ms, ds] = startISO.split('-').map(Number);
+  const [ye, me, de] = endISO.split('-').map(Number);
+  if (ys === ye && ms === me) {
+    return `${Number(ds)} a ${Number(de)} ${MONTH_ABBR[ms - 1]}`;
+  }
+  return `${formatDayMonth(startISO)} a ${formatDayMonth(endISO)}`;
+}
+
+export function weekdayShortOf(iso: string) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return WEEKDAY_SHORT[new Date(y, m - 1, d).getDay()];
 }
 
 /** Matriz de semanas (domingo-sábado) cobrindo o mês, com dias de meses vizinhos preenchidos. */

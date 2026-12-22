@@ -3,6 +3,7 @@ import { useReferenceData } from '../../lib/referenceData';
 import { createResponsible, renameResponsible, deleteResponsible } from '../../lib/api/responsibles';
 import { useToast } from '../../components/Toast';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { Button } from '../../components/Button';
 import { IconTrash } from '../../components/icons';
 
 export function ResponsiblesSection() {
@@ -48,6 +49,7 @@ export function ResponsiblesSection() {
 
   return (
     <div className="px-4 py-4">
+      <p className="mb-3 text-xs text-texto-suave">Pessoas que podem ser marcadas como responsáveis por um evento.</p>
       <ul className="divide-y divide-linha rounded-md border border-linha bg-white">
         {responsibles.map((r) => (
           <li key={r.id} className="flex items-center gap-3 px-4 py-3">
@@ -80,9 +82,9 @@ export function ResponsiblesSection() {
           aria-label="Nome do novo responsável"
           className="h-10 min-w-0 max-w-xs flex-1 rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite"
         />
-        <button type="button" onClick={handleCreate} className="min-h-[40px] rounded-sm border border-linha px-4 text-sm font-medium text-noite">
+        <Button variant="secondary" onClick={handleCreate}>
           Adicionar
-        </button>
+        </Button>
       </div>
 
       {toDelete && (

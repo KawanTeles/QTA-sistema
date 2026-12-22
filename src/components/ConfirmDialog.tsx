@@ -1,4 +1,5 @@
 import { Modal } from './Modal';
+import { Button } from './Button';
 
 interface ConfirmDialogProps {
   title: string;
@@ -16,20 +17,12 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Confirmar', dang
       onClose={onCancel}
       footer={
         <div className="flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="min-h-[44px] rounded-sm border border-linha px-4 text-sm font-medium text-noite"
-          >
+          <Button variant="secondary" onClick={onCancel}>
             Cancelar
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            className={`min-h-[44px] rounded-sm px-4 text-sm font-semibold text-fundo ${danger ? 'bg-brasa' : 'bg-noite'}`}
-          >
+          </Button>
+          <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm}>
             {confirmLabel}
-          </button>
+          </Button>
         </div>
       }
     >

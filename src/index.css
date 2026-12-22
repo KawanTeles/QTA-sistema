@@ -33,6 +33,16 @@ body {
   font-size: 16px;
 }
 
+/* Foco visível em todo campo nativo (input/select/textarea), mesmo nos que só
+   definem focus:border-noite — cobre a tela inteira sem precisar repetir a
+   classe em cada formulário. */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid theme('colors.sol');
+  outline-offset: 1px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -41,4 +51,51 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Animações curtas e reaproveitáveis (sempre transform + opacity). Duração e
+   easing seguem os mesmos valores de src/lib/motion.ts. */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shift-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes shift-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 200ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.animate-shift-in-right {
+  animation: shift-in-right 200ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.animate-shift-in-left {
+  animation: shift-in-left 200ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }

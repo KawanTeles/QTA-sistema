@@ -1,4 +1,5 @@
 export type Role = 'admin' | 'editor' | 'leitor';
+export type MemberStatus = 'pendente' | 'aprovado';
 export type EventType = 'atividade' | 'feriado';
 
 export interface CalendarSettings {
@@ -28,6 +29,7 @@ export interface Member {
   user_id: string;
   email: string;
   role: Role;
+  status: MemberStatus;
   created_at: string;
 }
 

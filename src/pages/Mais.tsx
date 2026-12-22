@@ -2,19 +2,17 @@ import { NavLink } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { isAdmin } from '../lib/permissions';
 import { supabase } from '../lib/supabaseClient';
-import { IconDownload, IconShare, IconSettings, IconLogout, IconChevronRight } from '../components/icons';
+import { PageHeader } from '../components/PageHeader';
+import { IconDownload, IconShare, IconSettings, IconLogout, IconChevronRight, IconHelp } from '../components/icons';
+
+const ROLE_LABELS: Record<string, string> = { admin: 'Administrador', editor: 'Editor', leitor: 'Leitor' };
 
 export default function Mais() {
   const { session, role } = useAuth();
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="border-b border-linha bg-white px-4 py-4">
-        <h1 className="break-words text-xl font-semibold text-noite">Mais</h1>
-        <p className="mt-1 text-sm text-texto-suave">
-          {session?.user.email} · {role ?? 'sem papel atribuído'}
-        </p>
-      </header>
+      <PageHeader title="Mais" description={`${session?.user.email} · ${role ? ROLE_LABELS[role] : 'sem papel atribuído'}`} />
 
       <ul className="divide-y divide-linha bg-white">
         <li>
@@ -48,6 +46,15 @@ export default function Mais() {
             </NavLink>
           </li>
         )}
+        <li>
+          <NavLink to="/ajuda" className="flex items-center justify-between px-4 py-4">
+            <span className="flex items-center gap-3 text-noite">
+              <IconHelp width={20} height={20} />
+              Ajuda
+            </span>
+            <IconChevronRight width={18} height={18} className="text-texto-leve" />
+          </NavLink>
+        </li>
         <li>
           <button
             type="button"

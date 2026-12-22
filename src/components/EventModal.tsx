@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { Modal } from './Modal';
 import { ConfirmDialog } from './ConfirmDialog';
+import { Button } from './Button';
+import { CategoryChip } from './CategoryChip';
 import { useReferenceData } from '../lib/referenceData';
 import { useToast } from './Toast';
 import { createEvent, updateEvent, deleteEvent, type EventWithRelations } from '../lib/api/events';
 import { createResponsible } from '../lib/api/responsibles';
 import { useAuth } from '../lib/auth';
 import { canEdit } from '../lib/permissions';
-import { IconTrash, IconCopy } from './icons';
+import { IconTrash, IconCopy, IconChevronRight } from './icons';
 
 const HOLIDAY_CATEGORY_NAME = 'Feriado/data comemorativa';
 
@@ -37,6 +39,7 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [moreOpen, setMoreOpen] = useState(Boolean(event?.start_time || event?.location || event?.notes));
 
   function toggleResponsible(id: string) {
     setResponsibleIds((prev) => (prev.includes(id) ? prev.filter((r) => r !== id) : [...prev, id]));
@@ -143,46 +146,33 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
       footer={
         readOnly ? (
           <div className="flex justify-end">
-            <button type="button" onClick={onClose} className="min-h-[44px] rounded-sm border border-linha px-4 text-sm font-medium text-noite">
+            <Button variant="secondary" onClick={onClose}>
               Fechar
-            </button>
+            </Button>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex gap-2">
               {isEditing && (
                 <>
-                  <button
-                    type="button"
-                    onClick={handleDuplicate}
-                    className="flex min-h-[44px] items-center gap-1.5 rounded-sm border border-linha px-3 text-sm text-noite"
-                  >
+                  <Button variant="secondary" onClick={handleDuplicate}>
                     <IconCopy width={16} height={16} />
                     Duplicar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmDelete(true)}
-                    className="flex min-h-[44px] items-center gap-1.5 rounded-sm border border-linha px-3 text-sm text-brasa"
-                  >
+                  </Button>
+                  <Button variant="secondary" className="text-brasa" onClick={() => setConfirmDelete(true)}>
                     <IconTrash width={16} height={16} />
                     Excluir
-                  </button>
+                  </Button>
                 </>
               )}
             </div>
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} className="min-h-[44px] rounded-sm border border-linha px-4 text-sm font-medium text-noite">
+              <Button variant="secondary" onClick={onClose}>
                 Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={saving}
-                className="min-h-[44px] rounded-sm bg-sol px-4 text-sm font-semibold text-noite disabled:opacity-60"
-              >
+              </Button>
+              <Button variant="primary" onClick={handleSave} disabled={saving}>
                 {saving ? 'Salvando...' : 'Salvar'}
-              </button>
+              </Button>
             </div>
           </div>
         )
@@ -203,6 +193,25 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
             className={fieldClass}
             placeholder="Nome do evento"
           />
+        </div>
+
+        <div>
+          <p className="mb-1.5 text-sm font-medium text-noite">Categoria</p>
+          <div className="flex flex-wrap gap-2">
+            {categories.map((c) => {
+              const active = categoryId === c.id;
+              return (
+                <CategoryChip
+                  key={c.id}
+                  name={c.name}
+                  color={c.color}
+                  active={active}
+                  disabled={readOnly}
+                  onClick={() => setCategoryId(active ? null : c.id)}
+                />
+              );
+            })}
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
@@ -235,51 +244,6 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
               onChange={(e) => setEndDate(e.target.value)}
               className={fieldClass}
             />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-noite" htmlFor="ev-time">
-              Horário (opcional)
-            </label>
-            <input
-              id="ev-time"
-              type="time"
-              value={startTime}
-              disabled={readOnly}
-              onChange={(e) => setStartTime(e.target.value)}
-              className={fieldClass}
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-medium text-noite" htmlFor="ev-location">
-              Local (opcional)
-            </label>
-            <input id="ev-location" value={location} disabled={readOnly} onChange={(e) => setLocation(e.target.value)} className={fieldClass} />
-          </div>
-        </div>
-
-        <div>
-          <p className="mb-1.5 text-sm font-medium text-noite">Categoria</p>
-          <div className="flex flex-wrap gap-2">
-            {categories.map((c) => {
-              const active = categoryId === c.id;
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  disabled={readOnly}
-                  onClick={() => setCategoryId(active ? null : c.id)}
-                  className={`flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-medium disabled:opacity-60 ${
-                    active ? 'border-noite text-noite' : 'border-linha text-texto-suave'
-                  }`}
-                >
-                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: c.color }} />
-                  {c.name}
-                </button>
-              );
-            })}
           </div>
         </div>
 
@@ -331,18 +295,56 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
           )}
         </div>
 
-        <div>
-          <label className="mb-1 block text-sm font-medium text-noite" htmlFor="ev-notes">
-            Observações (opcional)
-          </label>
-          <textarea
-            id="ev-notes"
-            value={notes}
-            disabled={readOnly}
-            onChange={(e) => setNotes(e.target.value)}
-            rows={3}
-            className="w-full rounded-sm border border-linha px-3 py-2 text-base text-noite outline-none focus:border-noite disabled:bg-fundo disabled:text-texto-suave"
-          />
+        <div className="border-t border-linha pt-3">
+          <button
+            type="button"
+            onClick={() => setMoreOpen((v) => !v)}
+            aria-expanded={moreOpen}
+            className="flex items-center gap-1 text-sm font-medium text-noite focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol"
+          >
+            <IconChevronRight width={16} height={16} className={`transition-transform duration-200 ease-standard ${moreOpen ? 'rotate-90' : ''}`} />
+            Mais detalhes
+          </button>
+
+          {moreOpen && (
+            <div className="mt-3 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-noite" htmlFor="ev-time">
+                    Horário (opcional)
+                  </label>
+                  <input
+                    id="ev-time"
+                    type="time"
+                    value={startTime}
+                    disabled={readOnly}
+                    onChange={(e) => setStartTime(e.target.value)}
+                    className={fieldClass}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-noite" htmlFor="ev-location">
+                    Local (opcional)
+                  </label>
+                  <input id="ev-location" value={location} disabled={readOnly} onChange={(e) => setLocation(e.target.value)} className={fieldClass} />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-sm font-medium text-noite" htmlFor="ev-notes">
+                  Observações (opcional)
+                </label>
+                <textarea
+                  id="ev-notes"
+                  value={notes}
+                  disabled={readOnly}
+                  onChange={(e) => setNotes(e.target.value)}
+                  rows={3}
+                  className="w-full rounded-sm border border-linha px-3 py-2 text-base text-noite outline-none focus:border-noite disabled:bg-fundo disabled:text-texto-suave"
+                />
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </Modal>

@@ -3,6 +3,8 @@ import { useReferenceData } from '../../lib/referenceData';
 import { createCategory, updateCategory, deleteCategory } from '../../lib/api/categories';
 import { useToast } from '../../components/Toast';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { Button } from '../../components/Button';
+import { CategoryChip } from '../../components/CategoryChip';
 import { IconTrash } from '../../components/icons';
 
 export function CategoriesSection() {
@@ -29,6 +31,7 @@ export function CategoriesSection() {
     try {
       await updateCategory(id, { name });
       await reload();
+      toast('Categoria atualizada.');
     } catch {
       toast('Não foi possível renomear.', 'error');
     }
@@ -38,6 +41,7 @@ export function CategoriesSection() {
     try {
       await updateCategory(id, { color });
       await reload();
+      toast('Cor atualizada.');
     } catch {
       toast('Não foi possível alterar a cor.', 'error');
     }
@@ -58,9 +62,10 @@ export function CategoriesSection() {
 
   return (
     <div className="px-4 py-4">
+      <p className="mb-3 text-xs text-texto-suave">A cor escolhida aqui é usada como fundo suave nos chips e faixas do calendário.</p>
       <ul className="divide-y divide-linha rounded-md border border-linha bg-white">
         {categories.map((c) => (
-          <li key={c.id} className="flex items-center gap-3 px-4 py-3">
+          <li key={c.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center">
             <input
               type="color"
               value={c.color}
@@ -76,11 +81,14 @@ export function CategoriesSection() {
               }}
               className="h-10 min-w-0 flex-1 rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite"
             />
+            <div className="shrink-0">
+              <CategoryChip name={c.name} color={c.color} />
+            </div>
             <button
               type="button"
               onClick={() => setToDelete(c.id)}
               aria-label={`Excluir ${c.name}`}
-              className="flex h-10 w-10 items-center justify-center text-texto-suave hover:text-brasa"
+              className="flex h-10 w-10 shrink-0 items-center justify-center text-texto-suave transition-colors duration-200 ease-standard hover:text-brasa focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol"
             >
               <IconTrash width={18} height={18} />
             </button>
@@ -101,11 +109,11 @@ export function CategoriesSection() {
           onChange={(e) => setNewName(e.target.value)}
           placeholder="Nova categoria"
           aria-label="Nome da nova categoria"
-          className="h-10 min-w-0 flex-1 max-w-xs rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite"
+          className="h-10 min-w-0 max-w-xs flex-1 rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite"
         />
-        <button type="button" onClick={handleCreate} className="min-h-[40px] rounded-sm border border-linha px-4 text-sm font-medium text-noite">
+        <Button variant="secondary" onClick={handleCreate}>
           Adicionar
-        </button>
+        </Button>
       </div>
 
       {toDelete && (
