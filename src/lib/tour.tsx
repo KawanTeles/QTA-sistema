@@ -3,7 +3,9 @@ import { useAuth } from './auth';
 import { Tour } from '../components/Tour';
 import { TOUR_STEPS } from './tourSteps';
 
-const STORAGE_KEY = 'qta_tour_seen_v1';
+// Por usuário — num aparelho/navegador compartilhado, a conta B (nova)
+// precisa ver o próprio tour mesmo que a conta A já tenha visto o dela antes.
+const STORAGE_KEY_PREFIX = 'qta_tour_seen_v1:';
 
 const TourContext = createContext<() => void>(() => {});
 
@@ -12,19 +14,20 @@ export function useTourOpen() {
 }
 
 export function TourProvider({ children }: { children: ReactNode }) {
-  const { role, status } = useAuth();
+  const { session, role, status } = useAuth();
   const [visible, setVisible] = useState(false);
   const autoShown = useRef(false);
+  const userId = session?.user.id;
 
   useEffect(() => {
-    if (autoShown.current || !role || status !== 'aprovado') return;
+    if (autoShown.current || !role || status !== 'aprovado' || !userId) return;
     autoShown.current = true;
-    if (!localStorage.getItem(STORAGE_KEY)) setVisible(true);
-  }, [role, status]);
+    if (!localStorage.getItem(STORAGE_KEY_PREFIX + userId)) setVisible(true);
+  }, [role, status, userId]);
 
   function close() {
     setVisible(false);
-    localStorage.setItem(STORAGE_KEY, '1');
+    if (userId) localStorage.setItem(STORAGE_KEY_PREFIX + userId, '1');
   }
 
   function open() {
