@@ -2,7 +2,6 @@ import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './lib/auth';
 import { supabase } from './lib/supabaseClient';
-import { isAdmin } from './lib/permissions';
 import { ToastProvider, useToast } from './components/Toast';
 import { ReferenceDataProvider } from './lib/referenceData';
 import { SettingsProvider } from './lib/settingsStore';
@@ -337,12 +336,6 @@ function RouteTransition({ children }: { children: ReactNode }) {
   );
 }
 
-function RequireAdmin({ children }: { children: React.ReactNode }) {
-  const { role } = useAuth();
-  if (!isAdmin(role)) return <Navigate to="/lista" replace />;
-  return <>{children}</>;
-}
-
 function AuthenticatedApp() {
   const { session, status, recovery, loading } = useAuth();
 
@@ -389,22 +382,8 @@ function AuthenticatedApp() {
                       </Suspense>
                     }
                   />
-                  <Route
-                    path="/compartilhar"
-                    element={
-                      <RequireAdmin>
-                        <Compartilhar />
-                      </RequireAdmin>
-                    }
-                  />
-                  <Route
-                    path="/configuracoes"
-                    element={
-                      <RequireAdmin>
-                        <Configuracoes />
-                      </RequireAdmin>
-                    }
-                  />
+                  <Route path="/compartilhar" element={<Compartilhar />} />
+                  <Route path="/configuracoes" element={<Configuracoes />} />
                   <Route path="*" element={<Navigate to="/lista" replace />} />
                 </Routes>
                 </RouteTransition>

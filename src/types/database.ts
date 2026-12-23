@@ -1,5 +1,5 @@
-export type Role = 'admin' | 'editor' | 'leitor';
-export type MemberStatus = 'pendente' | 'aprovado';
+export type Role = 'admin' | 'usuario';
+export type MemberStatus = 'pendente' | 'aprovado' | 'recusado' | 'bloqueado';
 export type EventType = 'atividade' | 'feriado';
 
 export interface CalendarSettings {

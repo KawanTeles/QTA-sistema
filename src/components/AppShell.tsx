@@ -1,7 +1,5 @@
 import { useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { useAuth } from '../lib/auth';
-import { isAdmin } from '../lib/permissions';
 import { supabase } from '../lib/supabaseClient';
 import { Tooltip } from './Tooltip';
 import {
@@ -38,7 +36,6 @@ function sidebarLinkClass(isActive: boolean) {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { role } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
   const activeIndex = mobileItems.findIndex((item) => location.pathname.startsWith(item.to));
@@ -76,18 +73,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             <IconDownload width={20} height={20} />
             {!collapsed && 'Baixar'}
           </NavLink>
-          {isAdmin(role) && (
-            <NavLink to="/compartilhar" className={({ isActive }) => sidebarLinkClass(isActive)}>
-              <IconShare width={20} height={20} />
-              {!collapsed && 'Compartilhar'}
-            </NavLink>
-          )}
-          {isAdmin(role) && (
-            <NavLink to="/configuracoes" className={({ isActive }) => sidebarLinkClass(isActive)}>
-              <IconSettings width={20} height={20} />
-              {!collapsed && 'Configurações'}
-            </NavLink>
-          )}
+          <NavLink to="/compartilhar" className={({ isActive }) => sidebarLinkClass(isActive)}>
+            <IconShare width={20} height={20} />
+            {!collapsed && 'Compartilhar'}
+          </NavLink>
+          <NavLink to="/configuracoes" className={({ isActive }) => sidebarLinkClass(isActive)}>
+            <IconSettings width={20} height={20} />
+            {!collapsed && 'Configurações'}
+          </NavLink>
           <NavLink to="/ajuda" className={({ isActive }) => sidebarLinkClass(isActive)}>
             <IconHelp width={20} height={20} />
             {!collapsed && 'Ajuda'}
