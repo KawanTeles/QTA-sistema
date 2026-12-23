@@ -124,8 +124,8 @@ function Login() {
 
         {modo === 'criar' && cadastroOk ? (
           <p className="text-sm text-texto-suave">
-            Conta criada. Assim que um administrador aprovar seu acesso e definir seu papel, você poderá entrar
-            normalmente.
+            Cadastro enviado. Aguarde a aprovação de um administrador para entrar — você vai ter o seu próprio QTA,
+            vazio e privado.
           </p>
         ) : modo === 'recuperar' && recuperarOk ? (
           <div>
@@ -306,15 +306,19 @@ function DefinirNovaSenha() {
   );
 }
 
-function AguardandoAprovacao() {
+const ACESSO_NAO_LIBERADO_TEXTO: Record<string, string> = {
+  pendente: 'Seu cadastro foi enviado e está aguardando a aprovação de um administrador.',
+  recusado: 'Seu acesso não foi aprovado. Fale com um administrador se achar que isso é engano.',
+  bloqueado: 'Seu acesso foi bloqueado. Fale com um administrador para entender o motivo.',
+};
+
+function AcessoNaoLiberado({ status }: { status: string | null }) {
+  const texto = (status && ACESSO_NAO_LIBERADO_TEXTO[status]) || 'Você ainda não tem acesso ao QTA.';
   return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-fundo px-4">
       <div className="w-full max-w-sm rounded-md border border-linha bg-white p-6 text-center">
         <h1 className="mb-1 text-2xl font-semibold text-noite">QTA</h1>
-        <p className="mb-6 text-sm text-texto-suave">
-          Sua conta foi criada e está aguardando aprovação de um administrador. Assim que seu acesso for aprovado e
-          seu papel definido, você poderá usar o calendário.
-        </p>
+        <p className="mb-6 text-sm text-texto-suave">{texto}</p>
         <button
           type="button"
           onClick={() => supabase.auth.signOut()}
@@ -356,7 +360,7 @@ function AuthenticatedApp() {
   }
 
   if (status !== 'aprovado') {
-    return <AguardandoAprovacao />;
+    return <AcessoNaoLiberado status={status} />;
   }
 
   return (

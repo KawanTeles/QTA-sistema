@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FilterBar } from '../components/FilterBar';
 import { PageHeader } from '../components/PageHeader';
 import { CategoryLegend } from '../components/CategoryLegend';
-import { Skeleton, ErrorState } from '../components/States';
+import { Skeleton, ErrorState, EmptyState } from '../components/States';
 import { useEvents } from '../lib/eventsStore';
 import { useReferenceData } from '../lib/referenceData';
 import { useSettings } from '../lib/settingsStore';
@@ -57,6 +57,9 @@ export default function Ano() {
 
       {loading && <Skeleton lines={6} />}
       {error && <ErrorState message={error} />}
+      {!loading && !error && events.length === 0 && (
+        <EmptyState message="Seu QTA está vazio. Toque em + para adicionar o primeiro evento." />
+      )}
 
       {!loading && !error && (
         <div className="grid flex-1 grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3">

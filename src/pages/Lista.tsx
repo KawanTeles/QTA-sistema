@@ -101,7 +101,12 @@ export default function Lista() {
             </section>
           )}
 
-          {byMonth.every((g) => g.length === 0) && <EmptyState message="Nenhum evento encontrado." />}
+          {byMonth.every((g) => g.length === 0) &&
+            (events.length === 0 ? (
+              <EmptyState message="Seu QTA está vazio. Toque em + para adicionar o primeiro evento." />
+            ) : (
+              <EmptyState message="Nenhum evento encontrado." />
+            ))}
           {(() => {
             let globalIndex = -1;
             return byMonth.map(

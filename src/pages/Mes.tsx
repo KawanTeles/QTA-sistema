@@ -224,6 +224,9 @@ export default function Mes() {
 
       {loading && <Skeleton lines={6} />}
       {error && <ErrorState message={error} />}
+      {!loading && !error && events.length === 0 && (
+        <EmptyState message="Seu QTA está vazio. Toque em + para adicionar o primeiro evento." />
+      )}
 
       {!loading && !error && (
         <>
