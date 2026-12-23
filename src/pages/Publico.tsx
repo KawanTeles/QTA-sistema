@@ -39,9 +39,9 @@ export default function Publico() {
 
   return (
     <div className="min-h-[100dvh] bg-fundo">
-      <header className="border-b border-linha bg-white px-4 py-4">
-        <h1 className="break-words text-xl font-semibold text-noite">{data?.settings?.name ?? 'QTA'}</h1>
-        <p className="mt-1 text-sm text-texto-suave">Calendário — somente leitura</p>
+      <header className="border-b border-linha bg-noite px-4 py-4 md:bg-white">
+        <h1 className="break-words text-xl font-semibold text-white md:text-noite">{data?.settings?.name ?? 'QTA'}</h1>
+        <p className="mt-1 text-sm text-white/70 md:text-texto-suave">Calendário — somente leitura</p>
       </header>
 
       {loading && <Skeleton lines={6} />}

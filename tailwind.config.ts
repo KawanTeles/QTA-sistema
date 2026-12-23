@@ -4,6 +4,9 @@ export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      screens: {
+        xs: '360px',
+      },
       colors: {
         noite: '#0D1C1B',
         sol: '#FCA315',
@@ -12,7 +15,10 @@ export default {
         linha: '#DDE2E0',
         texto: {
           suave: '#52605E',
-          leve: '#A9BBB8',
+          // Era #A9BBB8 (contraste 1,83:1 contra branco — abaixo do mínimo de
+          // 4,5:1 exigido para texto legível, não só decorativo). Mesma matiz,
+          // escurecida: 5,14:1 contra branco, 4,70:1 contra fundo.
+          leve: '#64706E',
         },
       },
       fontFamily: {
@@ -28,11 +34,14 @@ export default {
       },
       transitionDuration: {
         DEFAULT: '200ms',
+        220: '220ms',
         250: '250ms',
         350: '350ms',
       },
       transitionTimingFunction: {
+        // Mantidos em sincronia com src/lib/motion.ts.
         standard: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        enter: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
       },
     },
   },

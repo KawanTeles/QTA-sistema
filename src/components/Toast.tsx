@@ -19,10 +19,16 @@ export function useToast() {
 
 function ToastItem({ item, onDone }: { item: ToastItemData; onDone: (id: number) => void }) {
   const [shown, setShown] = useState(false);
+  // `shown` sozinho não diferencia "antes de montar" de "depois de sair" (os
+  // dois são false) — precisa de uma flag própria pra saber qual duração usar.
+  const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => setShown(true));
-    const hide = window.setTimeout(() => setShown(false), 2700);
+    const hide = window.setTimeout(() => {
+      setShown(false);
+      setExiting(true);
+    }, 2700);
     const remove = window.setTimeout(() => onDone(item.id), 2850);
     return () => {
       cancelAnimationFrame(raf);
@@ -35,9 +41,9 @@ function ToastItem({ item, onDone }: { item: ToastItemData; onDone: (id: number)
   return (
     <div
       role="status"
-      className={`pointer-events-auto max-w-sm rounded-sm px-4 py-2 text-sm font-medium text-fundo shadow-sm transition-all duration-150 ease-standard ${
-        item.kind === 'error' ? 'bg-brasa' : 'bg-noite'
-      } ${shown ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}
+      className={`pointer-events-auto max-w-sm rounded-sm px-4 py-2 text-sm font-medium text-fundo shadow-sm transition-all ${
+        exiting ? 'duration-150 ease-standard' : 'duration-200 ease-enter'
+      } ${item.kind === 'error' ? 'bg-brasa' : 'bg-noite'} ${shown ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}
     >
       {item.message}
     </div>

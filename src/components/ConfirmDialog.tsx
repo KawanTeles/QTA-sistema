@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Modal } from './Modal';
 import { Button } from './Button';
 
@@ -11,13 +12,16 @@ interface ConfirmDialogProps {
 }
 
 export function ConfirmDialog({ title, message, confirmLabel = 'Confirmar', danger, onConfirm, onCancel }: ConfirmDialogProps) {
+  const [closing, setClosing] = useState(false);
+
   return (
     <Modal
       title={title}
       onClose={onCancel}
+      closing={closing}
       footer={
         <div className="flex justify-end gap-3">
-          <Button variant="secondary" onClick={onCancel}>
+          <Button variant="secondary" onClick={() => setClosing(true)}>
             Cancelar
           </Button>
           <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm}>

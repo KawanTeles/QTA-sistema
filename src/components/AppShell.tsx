@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { isAdmin } from '../lib/permissions';
 import { supabase } from '../lib/supabaseClient';
@@ -26,13 +26,13 @@ const mobileItems = [
 ];
 
 function mobileNavClass(isActive: boolean) {
-  return `flex flex-col items-center justify-center gap-0.5 text-xs transition-colors duration-200 ease-standard ${
+  return `flex flex-col items-center justify-center gap-0.5 text-xs transition-colors duration-200 ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol ${
     isActive ? 'font-semibold text-noite' : 'text-texto-suave'
   }`;
 }
 
 function sidebarLinkClass(isActive: boolean) {
-  return `flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm transition-colors duration-200 ease-standard ${
+  return `flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm transition-colors duration-200 ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol ${
     isActive ? 'bg-white/10 font-semibold text-white' : 'text-white/60 hover:bg-white/5 hover:text-white'
   }`;
 }
@@ -40,6 +40,8 @@ function sidebarLinkClass(isActive: boolean) {
 export function AppShell({ children }: { children: ReactNode }) {
   const { role } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
+  const location = useLocation();
+  const activeIndex = mobileItems.findIndex((item) => location.pathname.startsWith(item.to));
 
   return (
     <div className="flex min-h-[100dvh] bg-fundo">
@@ -105,8 +107,17 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main className="min-w-0 flex-1 pb-20 md:pb-0">{children}</main>
 
         <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-linha bg-white pb-safe md:hidden">
+          {activeIndex >= 0 && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 top-2 flex h-7 w-1/4 items-center justify-center transition-transform duration-200 ease-enter"
+              style={{ transform: `translateX(${activeIndex * 100}%)` }}
+            >
+              <div className="h-7 w-12 rounded-full bg-fundo" />
+            </div>
+          )}
           {mobileItems.map(({ to, label, Icon }) => (
-            <NavLink key={to} to={to} className={({ isActive }) => `flex flex-1 flex-col items-center gap-0.5 py-2.5 ${mobileNavClass(isActive)}`}>
+            <NavLink key={to} to={to} className={({ isActive }) => `relative flex flex-1 flex-col items-center gap-0.5 py-2 ${mobileNavClass(isActive)}`}>
               <Icon width={22} height={22} />
               {label}
             </NavLink>

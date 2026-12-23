@@ -109,7 +109,7 @@ export function FilterBar({ resultCount }: { resultCount?: number }) {
                       key={r.id}
                       type="button"
                       onClick={() => filters.toggleResponsible(r.id)}
-                      className={`rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors duration-200 ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol ${
+                      className={`min-h-[44px] rounded-sm border px-3 text-xs font-medium transition-colors duration-200 ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol ${
                         active ? 'border-noite text-noite' : 'border-linha text-texto-suave'
                       }`}
                     >

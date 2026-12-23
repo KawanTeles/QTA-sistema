@@ -198,14 +198,24 @@ export default function Mes() {
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="flex items-center justify-between border-b border-linha bg-white px-4 py-4">
-        <button type="button" onClick={() => changeMonth(-1)} aria-label="Mês anterior" className="flex h-11 w-11 items-center justify-center rounded-sm text-noite transition-colors duration-200 ease-standard hover:bg-fundo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol">
+      <header className="flex items-center justify-between border-b border-linha bg-noite px-4 py-4 md:bg-white">
+        <button
+          type="button"
+          onClick={() => changeMonth(-1)}
+          aria-label="Mês anterior"
+          className="flex h-11 w-11 items-center justify-center rounded-sm text-white transition-colors duration-200 ease-standard hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol md:text-noite md:hover:bg-fundo"
+        >
           <IconChevronLeft />
         </button>
-        <h1 className="text-lg font-semibold text-noite">
+        <h1 className="text-lg font-semibold text-white md:text-noite">
           {MONTH_NAMES[month0]} {year}
         </h1>
-        <button type="button" onClick={() => changeMonth(1)} aria-label="Próximo mês" className="flex h-11 w-11 items-center justify-center rounded-sm text-noite transition-colors duration-200 ease-standard hover:bg-fundo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol">
+        <button
+          type="button"
+          onClick={() => changeMonth(1)}
+          aria-label="Próximo mês"
+          className="flex h-11 w-11 items-center justify-center rounded-sm text-white transition-colors duration-200 ease-standard hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol md:text-noite md:hover:bg-fundo"
+        >
           <IconChevronRight />
         </button>
       </header>
@@ -418,7 +428,11 @@ export default function Mes() {
                   const { text } = categoryTint(color);
                   return (
                     <li key={ev.id}>
-                      <button type="button" onClick={() => setModal({ event: ev })} className="flex w-full flex-col gap-1 px-4 py-3 text-left">
+                      <button
+                        type="button"
+                        onClick={() => setModal({ event: ev })}
+                        className="flex w-full flex-col gap-1 px-4 py-3 text-left transition-[background-color,transform] duration-200 ease-standard active:scale-[0.98] active:bg-fundo active:duration-100"
+                      >
                         <span className="font-medium text-noite">{ev.title}</span>
                         <span className="flex items-center gap-2 text-xs text-texto-suave">
                           <span className="flex items-center gap-1" style={{ color: isHoliday ? text : undefined }}>

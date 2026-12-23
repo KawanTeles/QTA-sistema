@@ -9,11 +9,11 @@ interface PageHeaderProps {
 /** Cabeçalho padrão de tela: título, uma linha curta de contexto e a ação principal (quando houver). */
 export function PageHeader({ title, description, action }: PageHeaderProps) {
   return (
-    <header className="border-b border-linha bg-white px-4 py-4 md:px-6 md:py-5">
+    <header className="border-b border-linha bg-noite px-4 py-4 md:bg-white md:px-6 md:py-5">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="break-words text-xl font-semibold text-noite md:text-2xl">{title}</h1>
-          {description && <p className="mt-1 text-sm text-texto-suave">{description}</p>}
+          <h1 className="break-words text-xl font-semibold text-white md:text-2xl md:text-noite">{title}</h1>
+          {description && <p className="mt-1 text-sm text-white/70 md:text-texto-suave">{description}</p>}
         </div>
         {action && <div className="shrink-0">{action}</div>}
       </div>

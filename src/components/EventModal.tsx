@@ -40,6 +40,14 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(Boolean(event?.start_time || event?.location || event?.notes));
+  const [closing, setClosing] = useState(false);
+
+  // Fechamento "comum" (Cancelar/X/Esc/Fechar/salvar com sucesso) toca a
+  // animação de saída do Modal antes de desmontar de verdade. Excluir já tem
+  // seu próprio diálogo de confirmação e fecha na hora após o toast.
+  function requestClose() {
+    setClosing(true);
+  }
 
   function toggleResponsible(id: string) {
     setResponsibleIds((prev) => (prev.includes(id) ? prev.filter((r) => r !== id) : [...prev, id]));
@@ -95,7 +103,7 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
         toast('Evento criado.');
       }
       onSaved();
-      onClose();
+      requestClose();
     } catch {
       toast('Não foi possível salvar o evento.', 'error');
     } finally {
@@ -143,10 +151,11 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
     <Modal
       title={readOnly ? 'Detalhes do evento' : isEditing ? 'Editar evento' : 'Novo evento'}
       onClose={onClose}
+      closing={closing}
       footer={
         readOnly ? (
           <div className="flex justify-end">
-            <Button variant="secondary" onClick={onClose}>
+            <Button variant="secondary" onClick={requestClose}>
               Fechar
             </Button>
           </div>
@@ -167,7 +176,7 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
               )}
             </div>
             <div className="flex gap-2">
-              <Button variant="secondary" onClick={onClose}>
+              <Button variant="secondary" onClick={requestClose}>
                 Cancelar
               </Button>
               <Button variant="primary" onClick={handleSave} disabled={saving}>
@@ -214,7 +223,7 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 xs:grid-cols-2">
           <div>
             <label className="mb-1 block text-sm font-medium text-noite" htmlFor="ev-start">
               Início
@@ -259,7 +268,7 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
                   type="button"
                   disabled={readOnly}
                   onClick={() => toggleResponsible(r.id)}
-                  className={`rounded-sm border px-3 py-1.5 text-xs font-medium disabled:opacity-60 ${
+                  className={`min-h-[44px] rounded-sm border px-3 text-xs font-medium disabled:opacity-60 ${
                     active ? 'border-noite text-noite' : 'border-linha text-texto-suave'
                   }`}
                 >
@@ -282,12 +291,12 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
                 }}
                 placeholder="Adicionar novo responsável"
                 aria-label="Nome do novo responsável"
-                className="h-10 flex-1 rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite"
+                className="h-11 flex-1 rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite"
               />
               <button
                 type="button"
                 onClick={handleAddResponsible}
-                className="min-h-[40px] rounded-sm border border-linha px-3 text-sm font-medium text-noite"
+                className="min-h-[44px] rounded-sm border border-linha px-3 text-sm font-medium text-noite"
               >
                 Adicionar
               </button>

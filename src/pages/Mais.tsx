@@ -16,7 +16,7 @@ export default function Mais() {
 
       <ul className="divide-y divide-linha bg-white">
         <li>
-          <NavLink to="/baixar" className="flex items-center justify-between px-4 py-4">
+          <NavLink to="/baixar" className="flex items-center justify-between px-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol focus-visible:ring-inset">
             <span className="flex items-center gap-3 text-noite">
               <IconDownload width={20} height={20} />
               Baixar
@@ -26,7 +26,7 @@ export default function Mais() {
         </li>
         {isAdmin(role) && (
           <li>
-            <NavLink to="/compartilhar" className="flex items-center justify-between px-4 py-4">
+            <NavLink to="/compartilhar" className="flex items-center justify-between px-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol focus-visible:ring-inset">
               <span className="flex items-center gap-3 text-noite">
                 <IconShare width={20} height={20} />
                 Compartilhar
@@ -37,7 +37,7 @@ export default function Mais() {
         )}
         {isAdmin(role) && (
           <li>
-            <NavLink to="/configuracoes" className="flex items-center justify-between px-4 py-4">
+            <NavLink to="/configuracoes" className="flex items-center justify-between px-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol focus-visible:ring-inset">
               <span className="flex items-center gap-3 text-noite">
                 <IconSettings width={20} height={20} />
                 Configurações
@@ -47,7 +47,7 @@ export default function Mais() {
           </li>
         )}
         <li>
-          <NavLink to="/ajuda" className="flex items-center justify-between px-4 py-4">
+          <NavLink to="/ajuda" className="flex items-center justify-between px-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol focus-visible:ring-inset">
             <span className="flex items-center gap-3 text-noite">
               <IconHelp width={20} height={20} />
               Ajuda

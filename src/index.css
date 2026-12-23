@@ -28,6 +28,11 @@ body,
   height: 100%;
 }
 
+html,
+body {
+  overflow-x: hidden;
+}
+
 body {
   @apply bg-fundo text-noite antialiased;
   font-size: 16px;
@@ -69,7 +74,7 @@ textarea:focus-visible {
 @keyframes shift-in-right {
   from {
     opacity: 0;
-    transform: translateX(10px);
+    transform: translateX(14px);
   }
   to {
     opacity: 1;
@@ -80,7 +85,7 @@ textarea:focus-visible {
 @keyframes shift-in-left {
   from {
     opacity: 0;
-    transform: translateX(-10px);
+    transform: translateX(-14px);
   }
   to {
     opacity: 1;
@@ -88,14 +93,19 @@ textarea:focus-visible {
   }
 }
 
+/* fill-mode "backwards" (não "both"): mantém o estado inicial durante o
+   delay, mas ao terminar NÃO deixa transform/opacity residual no elemento.
+   Isso importa porque qualquer transform != none vira containing block de
+   position:fixed — um "both" aqui já causou um bug real (ver histórico do
+   componente Modal) quando um modal nascia dentro de um elemento animado. */
 .animate-fade-in-up {
-  animation: fade-in-up 200ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: fade-in-up 200ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
 .animate-shift-in-right {
-  animation: shift-in-right 200ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: shift-in-right 220ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
 .animate-shift-in-left {
-  animation: shift-in-left 200ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: shift-in-left 220ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }

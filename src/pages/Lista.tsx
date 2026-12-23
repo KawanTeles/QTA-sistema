@@ -14,6 +14,7 @@ import { canEdit } from '../lib/permissions';
 import { categoryTint } from '../lib/color';
 import { MONTH_NAMES, formatRangeShort, weekdayShortOf, todayISO } from '../lib/dateUtils';
 import { IconPlus } from '../components/icons';
+import { MOTION } from '../lib/motion';
 import type { EventWithRelations } from '../lib/api/events';
 
 const MAX_PROXIMOS = 5;
@@ -113,18 +114,22 @@ export default function Lista() {
                     <ul className="divide-y divide-linha bg-white">
                       {group.map((ev) => {
                         globalIndex++;
-                        const stagger = globalIndex < 6;
+                        const stagger = globalIndex < MOTION.staggerMaxItems;
                         const cat = categoryOf(ev.category_id);
                         const names = responsibleNames(ev.responsible_ids);
                         const isPast = ev.end_date < today;
                         const isNext = ev.id === proximoId;
                         const [, , dayNum] = ev.start_date.split('-');
                         return (
-                          <li key={ev.id} className={stagger ? 'animate-fade-in-up' : ''} style={stagger ? { animationDelay: `${globalIndex * 40}ms` } : undefined}>
+                          <li
+                            key={ev.id}
+                            className={stagger ? 'animate-fade-in-up' : ''}
+                            style={stagger ? { animationDelay: `${globalIndex * MOTION.staggerInterval}ms` } : undefined}
+                          >
                             <button
                               type="button"
                               onClick={() => setEditing(ev)}
-                              className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-opacity duration-200 ease-standard ${
+                              className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-[opacity,background-color,transform] duration-200 ease-standard active:scale-[0.98] active:bg-fundo active:duration-100 ${
                                 isPast ? 'opacity-50' : ''
                               }`}
                             >
