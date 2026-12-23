@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
 
   const { data: link, error: linkError } = await supabase
     .from('share_links')
-    .select('id, token, revoked_at, filter_category_id, filter_responsible_id, label')
+    .select('id, token, owner_id, revoked_at, filter_category_id, filter_responsible_id, label')
     .eq('token', token)
     .maybeSingle();
 
@@ -34,18 +34,30 @@ Deno.serve(async (req) => {
     return json({ error: 'Link inválido ou revogado.' }, 404);
   }
 
+  // Cada link só pode devolver os dados do dono DELE — nunca de outra conta.
+  const ownerId = link.owner_id;
+
   const { data: settings } = await supabase
     .from('calendar_settings')
     .select('name, year, pdf_header_text')
-    .eq('id', true)
-    .single();
+    .eq('owner_id', ownerId)
+    .maybeSingle();
 
-  const { data: categories } = await supabase.from('categories').select('id, name, color, sort_order').order('sort_order');
-  const { data: responsibles } = await supabase.from('responsibles').select('id, name').order('name');
+  const { data: categories } = await supabase
+    .from('categories')
+    .select('id, name, color, sort_order')
+    .eq('owner_id', ownerId)
+    .order('sort_order');
+  const { data: responsibles } = await supabase
+    .from('responsibles')
+    .select('id, name')
+    .eq('owner_id', ownerId)
+    .order('name');
 
   let eventsQuery = supabase
     .from('events')
     .select('id, title, start_date, end_date, start_time, location, category_id, notes, type, event_responsibles(responsible_id)')
+    .eq('owner_id', ownerId)
     .order('start_date');
 
   if (link.filter_category_id) {

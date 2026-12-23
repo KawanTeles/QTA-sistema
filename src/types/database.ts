@@ -3,7 +3,7 @@ export type MemberStatus = 'pendente' | 'aprovado';
 export type EventType = 'atividade' | 'feriado';
 
 export interface CalendarSettings {
-  id: boolean;
+  owner_id: string;
   name: string;
   year: number;
   pdf_header_text: string;
