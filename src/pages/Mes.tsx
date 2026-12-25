@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FilterBar } from '../components/FilterBar';
 import { CategoryLegend } from '../components/CategoryLegend';
 import { Skeleton, ErrorState, EmptyState } from '../components/States';
 import { EventModal } from '../components/EventModal';
+import { EventDateBlock } from '../components/EventDateBlock';
 import { Button } from '../components/Button';
 import { Tooltip } from '../components/Tooltip';
 import { useEvents } from '../lib/eventsStore';
@@ -22,8 +23,9 @@ import {
   isWeekendColumn,
   todayISO,
   formatShort,
+  weekdayShortOf,
 } from '../lib/dateUtils';
-import { IconChevronLeft, IconChevronRight, IconPlus } from '../components/icons';
+import { IconChevronLeft, IconChevronRight, IconPlus, IconGrid, IconMonth, IconClock } from '../components/icons';
 import type { EventWithRelations } from '../lib/api/events';
 
 type Cell = { iso: string; inMonth: boolean; day: number };
@@ -35,6 +37,8 @@ interface Segment {
 }
 
 const MAX_LANES = 3;
+const MAX_PROXIMOS = 5;
+const NEUTRAL_COLOR = '#52605E';
 
 function buildSegments(week: Cell[], events: EventWithRelations[]): Segment[] {
   const weekStart = week[0].iso;
@@ -74,6 +78,19 @@ function assignLanes(segments: Segment[]) {
     }
   }
   return { lanes, overflowByCol, placedIds };
+}
+
+function SummaryCard({ icon, iconClass, label, value, subtitle }: { icon: ReactNode; iconClass: string; label: string; value: ReactNode; subtitle?: string }) {
+  return (
+    <div className="flex items-start gap-3 rounded-md border border-linha bg-white p-4 shadow-sm">
+      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-sm text-white ${iconClass}`}>{icon}</span>
+      <div className="min-w-0">
+        <p className="text-xs text-texto-suave">{label}</p>
+        <p className="truncate text-2xl font-bold leading-tight text-noite">{value}</p>
+        {subtitle && <p className="truncate text-xs text-texto-suave">{subtitle}</p>}
+      </div>
+    </div>
+  );
 }
 
 export default function Mes() {
@@ -120,7 +137,7 @@ export default function Mes() {
   }
 
   function categoryColor(id: string | null) {
-    return categories.find((c) => c.id === id)?.color ?? '#52605E';
+    return categories.find((c) => c.id === id)?.color ?? NEUTRAL_COLOR;
   }
 
   function changeMonth(delta: number) {
@@ -196,14 +213,47 @@ export default function Mes() {
 
   const selectedDayEvents = selectedDate ? eventsOn(selectedDate) : [];
 
+  // Cartões de resumo: sempre sobre o total real (não afetado pelos filtros ativos).
+  const eventosNoAno = events.length;
+  const monthInIsos = matrix.flat().filter((c) => c.inMonth).map((c) => c.iso);
+  const monthStartIso = monthInIsos[0];
+  const monthEndIso = monthInIsos[monthInIsos.length - 1];
+  const eventosNesteMes = events.filter((ev) => ev.start_date <= monthEndIso && ev.end_date >= monthStartIso).length;
+  const proximoGeral = useMemo(
+    () =>
+      events
+        .filter((ev) => ev.end_date >= today)
+        .sort((a, b) => a.start_date.localeCompare(b.start_date))[0],
+    [events, today],
+  );
+  function shortDate(iso: string) {
+    const [, m, d] = iso.split('-');
+    return `${Number(d)} ${MONTH_NAMES[Number(m) - 1].slice(0, 3).toLowerCase()}`;
+  }
+
+  // Painel "Próximos eventos" (desktop grande) — respeita os filtros ativos.
+  const proximosPainel = useMemo(
+    () =>
+      filtered
+        .filter((ev) => ev.end_date >= today)
+        .sort((a, b) => a.start_date.localeCompare(b.start_date))
+        .slice(0, MAX_PROXIMOS),
+    [filtered, today],
+  );
+
+  function dateBlockSecondary(ev: EventWithRelations) {
+    if (ev.start_date === ev.end_date) return weekdayShortOf(ev.start_date);
+    return `a ${Number(ev.end_date.split('-')[2])}`;
+  }
+
   return (
     <div className="flex min-h-full flex-col">
-      <header className="flex items-center justify-between border-b border-linha bg-noite px-4 py-4 md:bg-white">
+      <header className="flex items-center justify-between rounded-b-xl border-b border-linha bg-noite px-4 py-4 md:rounded-none md:bg-white">
         <button
           type="button"
           onClick={() => changeMonth(-1)}
           aria-label="Mês anterior"
-          className="flex h-11 w-11 items-center justify-center rounded-sm text-white transition-colors duration-200 ease-standard hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol md:text-noite md:hover:bg-fundo"
+          className="flex h-11 w-11 items-center justify-center rounded-sm text-white transition-colors duration-200 ease-standard hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul md:text-noite md:hover:bg-fundo"
         >
           <IconChevronLeft />
         </button>
@@ -214,7 +264,7 @@ export default function Mes() {
           type="button"
           onClick={() => changeMonth(1)}
           aria-label="Próximo mês"
-          className="flex h-11 w-11 items-center justify-center rounded-sm text-white transition-colors duration-200 ease-standard hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol md:text-noite md:hover:bg-fundo"
+          className="flex h-11 w-11 items-center justify-center rounded-sm text-white transition-colors duration-200 ease-standard hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul md:text-noite md:hover:bg-fundo"
         >
           <IconChevronRight />
         </button>
@@ -228,239 +278,295 @@ export default function Mes() {
         <EmptyState message="Seu QTA está vazio. Toque em + para adicionar o primeiro evento." />
       )}
 
-      {!loading && !error && (
-        <>
-          {/* Desktop/tablet: faixas contínuas */}
-          <div
-            key={`desktop-${year}-${month0}`}
-            className={`hidden min-w-0 flex-1 overflow-x-auto px-2 py-2 md:block ${
-              direction === 1 ? 'animate-shift-in-right' : 'animate-shift-in-left'
-            }`}
-            onClick={() => setOpenOverflowIso(null)}
-          >
-            <div className="grid min-w-[700px] grid-cols-7 text-center text-xs font-semibold text-texto-suave">
-              {WEEKDAY_SHORT.map((w, i) => (
-                <div key={i} className="py-1 capitalize">
-                  {w}
-                </div>
-              ))}
-            </div>
-            {matrix.map((week, weekIdx) => {
-              const segments = buildSegments(week, filtered);
-              const { lanes, overflowByCol, placedIds } = assignLanes(segments);
-              return (
-                <div
-                  key={weekIdx}
-                  className="relative grid min-w-[700px] grid-cols-7 gap-x-px border-b border-linha"
-                  style={{ gridTemplateRows: `28px repeat(${MAX_LANES}, 20px) 16px` }}
-                >
-                  {week.map((cell, i) => {
-                    const isToday = cell.iso === today;
-                    const canCreate = editable && overflowByCol[i] === 0 && eventsOn(cell.iso).length === 0;
+      {!loading && !error && events.length > 0 && (
+        <div className="flex flex-1 flex-col lg:flex-row">
+          <div className="min-w-0 flex-1">
+            {/* Desktop/tablet: cartões de resumo + grade com faixas contínuas */}
+            <div
+              key={`desktop-${year}-${month0}`}
+              className={`hidden flex-col gap-4 px-4 py-4 md:flex ${direction === 1 ? 'animate-shift-in-right' : 'animate-shift-in-left'}`}
+            >
+              <div className="grid grid-cols-3 gap-4">
+                <SummaryCard icon={<IconGrid width={20} height={20} />} iconClass="bg-azul" label={`Eventos em ${year}`} value={eventosNoAno} subtitle="no ano" />
+                <SummaryCard icon={<IconMonth width={20} height={20} />} iconClass="bg-sol" label="Neste mês" value={eventosNesteMes} subtitle={`de ${MONTH_NAMES[month0].toLowerCase()}`} />
+                <SummaryCard
+                  icon={<IconClock width={20} height={20} />}
+                  iconClass="bg-emerald-600"
+                  label="Próximo"
+                  value={proximoGeral ? shortDate(proximoGeral.start_date) : '—'}
+                  subtitle={proximoGeral?.title ?? 'Nenhum evento futuro'}
+                />
+              </div>
+
+              <div className="overflow-hidden rounded-md border border-linha bg-white shadow-sm" onClick={() => setOpenOverflowIso(null)}>
+                <div className="overflow-x-auto">
+                  <div className="grid min-w-[700px] grid-cols-7 bg-noite text-center text-xs font-semibold text-sobre-forte">
+                    {WEEKDAY_SHORT.map((w, i) => (
+                      <div key={i} className="py-2 capitalize">
+                        {w}
+                      </div>
+                    ))}
+                  </div>
+                  {matrix.map((week, weekIdx) => {
+                    const segments = buildSegments(week, filtered);
+                    const { lanes, overflowByCol, placedIds } = assignLanes(segments);
                     return (
                       <div
-                        key={cell.iso}
-                        role={canCreate ? 'button' : undefined}
-                        tabIndex={canCreate ? 0 : undefined}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (canCreate) openDayCreate(cell.iso);
-                        }}
-                        onKeyDown={(e) => {
-                          if (canCreate && (e.key === 'Enter' || e.key === ' ')) {
-                            e.preventDefault();
-                            openDayCreate(cell.iso);
-                          }
-                        }}
-                        style={{ gridColumn: i + 1, gridRow: 1 }}
-                        className={`flex items-start justify-end px-1 pt-0.5 ${isWeekendColumn(i) ? 'bg-fundo/60' : ''} ${
-                          cell.inMonth ? '' : 'opacity-40'
-                        } ${canCreate ? 'cursor-pointer' : ''}`}
+                        key={weekIdx}
+                        className="relative grid min-w-[700px] grid-cols-7 gap-x-px border-b border-linha last:border-b-0"
+                        style={{ gridTemplateRows: `28px repeat(${MAX_LANES}, 20px) 16px` }}
                       >
-                        <span
-                          className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-medium text-noite ${
-                            isToday ? 'ring-2 ring-sol' : ''
-                          }`}
-                        >
-                          {cell.day}
-                        </span>
-                      </div>
-                    );
-                  })}
+                        {week.map((cell, i) => {
+                          const isToday = cell.iso === today;
+                          const canCreate = editable && overflowByCol[i] === 0 && eventsOn(cell.iso).length === 0;
+                          return (
+                            <div
+                              key={cell.iso}
+                              role={canCreate ? 'button' : undefined}
+                              tabIndex={canCreate ? 0 : undefined}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (canCreate) openDayCreate(cell.iso);
+                              }}
+                              onKeyDown={(e) => {
+                                if (canCreate && (e.key === 'Enter' || e.key === ' ')) {
+                                  e.preventDefault();
+                                  openDayCreate(cell.iso);
+                                }
+                              }}
+                              style={{ gridColumn: i + 1, gridRow: 1 }}
+                              className={`flex items-start justify-end px-1 pt-0.5 ${isWeekendColumn(i) ? 'bg-fundo/60' : ''} ${
+                                cell.inMonth ? '' : 'opacity-40'
+                              } ${canCreate ? 'cursor-pointer' : ''}`}
+                            >
+                              <span
+                                className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-medium text-noite ${
+                                  isToday ? 'ring-2 ring-sol' : ''
+                                }`}
+                              >
+                                {cell.day}
+                              </span>
+                            </div>
+                          );
+                        })}
 
-                  {lanes.map((lane, laneIdx) =>
-                    lane.map((seg) => {
-                      const isHoliday = seg.event.type === 'feriado';
-                      const color = categoryColor(seg.event.category_id);
-                      const { bg, text } = categoryTint(color);
-                      return (
-                        <button
-                          key={`${seg.event.id}-${weekIdx}`}
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setModal({ event: seg.event });
-                          }}
-                          style={{
-                            gridColumn: `${seg.startCol + 1} / span ${seg.span}`,
-                            gridRow: laneIdx + 2,
-                            backgroundColor: isHoliday ? 'transparent' : bg,
-                            color: text,
-                            borderColor: isHoliday ? color : 'transparent',
-                          }}
-                          className={`truncate rounded-sm px-1.5 text-left text-[11px] font-medium transition-colors duration-200 ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol ${
-                            isHoliday ? 'border-l-2' : ''
-                          }`}
-                        >
-                          {seg.event.title}
-                        </button>
-                      );
-                    }),
-                  )}
-
-                  {week.map((cell, i) => {
-                    if (overflowByCol[i] === 0) return null;
-                    const extra = eventsOn(cell.iso).filter((ev) => !placedIds.has(ev.id));
-                    return (
-                      <div key={`ov-${cell.iso}`} style={{ gridColumn: i + 1, gridRow: MAX_LANES + 2 }} className="relative flex justify-end px-1">
-                        <Tooltip label={`Ver mais ${overflowByCol[i]} evento(s) deste dia`}>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setOpenOverflowIso((prev) => (prev === cell.iso ? null : cell.iso));
-                            }}
-                            className="text-[10px] font-medium text-texto-suave hover:text-noite focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol"
-                          >
-                            +{overflowByCol[i]}
-                          </button>
-                        </Tooltip>
-                        {openOverflowIso === cell.iso && (
-                          <div
-                            onClick={(e) => e.stopPropagation()}
-                            className="absolute right-0 top-full z-30 mt-1 w-52 rounded-sm border border-linha bg-white p-2 shadow-sm"
-                          >
-                            <ul className="space-y-1">
-                              {extra.map((ev) => (
-                                <li key={ev.id}>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setModal({ event: ev });
-                                      setOpenOverflowIso(null);
-                                    }}
-                                    className="w-full truncate rounded-sm px-1.5 py-1 text-left text-xs text-noite hover:bg-fundo"
-                                  >
-                                    {ev.title}
-                                  </button>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
+                        {lanes.map((lane, laneIdx) =>
+                          lane.map((seg) => {
+                            const isHoliday = seg.event.type === 'feriado';
+                            const isContinuation = seg.event.start_date < week[0].iso;
+                            const color = categoryColor(seg.event.category_id);
+                            const { bg, text } = categoryTint(color);
+                            return (
+                              <button
+                                key={`${seg.event.id}-${weekIdx}`}
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setModal({ event: seg.event });
+                                }}
+                                style={{
+                                  gridColumn: `${seg.startCol + 1} / span ${seg.span}`,
+                                  gridRow: laneIdx + 2,
+                                  backgroundColor: isHoliday ? 'transparent' : bg,
+                                  color: text,
+                                  borderColor: isHoliday ? color : 'transparent',
+                                }}
+                                className={`truncate rounded-sm px-1.5 text-left text-[11px] font-medium transition-colors duration-200 ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul ${
+                                  isHoliday ? 'border-l-2' : ''
+                                }`}
+                              >
+                                {isContinuation ? 'Continua' : seg.event.title}
+                              </button>
+                            );
+                          }),
                         )}
+
+                        {week.map((cell, i) => {
+                          if (overflowByCol[i] === 0) return null;
+                          const extra = eventsOn(cell.iso).filter((ev) => !placedIds.has(ev.id));
+                          return (
+                            <div key={`ov-${cell.iso}`} style={{ gridColumn: i + 1, gridRow: MAX_LANES + 2 }} className="relative flex justify-end px-1">
+                              <Tooltip label={`Ver mais ${overflowByCol[i]} evento(s) deste dia`}>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setOpenOverflowIso((prev) => (prev === cell.iso ? null : cell.iso));
+                                  }}
+                                  className="text-[10px] font-medium text-texto-suave hover:text-noite focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul"
+                                >
+                                  +{overflowByCol[i]}
+                                </button>
+                              </Tooltip>
+                              {openOverflowIso === cell.iso && (
+                                <div
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="absolute right-0 top-full z-30 mt-1 w-52 rounded-sm border border-linha bg-white p-2 shadow-sm"
+                                >
+                                  <ul className="space-y-1">
+                                    {extra.map((ev) => (
+                                      <li key={ev.id}>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setModal({ event: ev });
+                                            setOpenOverflowIso(null);
+                                          }}
+                                          className="w-full truncate rounded-sm px-1.5 py-1 text-left text-xs text-noite hover:bg-fundo"
+                                        >
+                                          {ev.title}
+                                        </button>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     );
                   })}
                 </div>
-              );
-            })}
+              </div>
+            </div>
+
+            {/* Celular: grade compacta + agenda do dia selecionado */}
+            <div
+              key={`mobile-${year}-${month0}`}
+              className={`flex flex-1 flex-col md:hidden ${direction === 1 ? 'animate-shift-in-right' : 'animate-shift-in-left'}`}
+              onTouchStart={onTouchStart}
+              onTouchEnd={onTouchEnd}
+            >
+              <div className="grid grid-cols-7 text-center text-[11px] font-semibold text-texto-suave">
+                {WEEKDAY_LETTERS.map((w, i) => (
+                  <div key={i} className="py-1">
+                    {w}
+                  </div>
+                ))}
+              </div>
+              <div className="grid grid-cols-7 gap-0.5 px-2">
+                {matrix.flat().map((cell) => {
+                  const isToday = cell.iso === today;
+                  const isSelected = cell.iso === selectedDate;
+                  const dayEvents = eventsOn(cell.iso);
+                  const colors = (() => {
+                    const out: string[] = [];
+                    const seen = new Set<string>();
+                    for (const ev of dayEvents) {
+                      if (!ev.category_id || seen.has(ev.category_id)) continue;
+                      seen.add(ev.category_id);
+                      out.push(categoryColor(ev.category_id));
+                      if (out.length === 3) break;
+                    }
+                    return out;
+                  })();
+                  return (
+                    <button
+                      key={cell.iso}
+                      type="button"
+                      onClick={() => selectMobileDay(cell.iso, isSelected)}
+                      aria-pressed={isSelected}
+                      className={`flex h-12 flex-col items-center justify-center gap-0.5 rounded-sm transition-colors duration-200 ease-standard ${
+                        isSelected ? 'bg-sol' : ''
+                      } ${cell.inMonth ? '' : 'opacity-40'}`}
+                    >
+                      <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium text-noite ${isToday ? 'ring-2 ring-sol' : ''}`}>
+                        {cell.day}
+                      </span>
+                      <span className="flex h-1 gap-0.5">
+                        {colors.map((c, i) => (
+                          <span key={i} className="h-1 w-1 rounded-full" style={{ backgroundColor: c }} />
+                        ))}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-2 flex-1 border-t border-linha">
+                <p className="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-texto-suave">
+                  {selectedDate ? formatShort(selectedDate) : 'Selecione um dia'}
+                </p>
+                {selectedDate && selectedDayEvents.length === 0 && (
+                  <EmptyState variant="dashed" message="Nada marcado para este dia." />
+                )}
+                <ul className="space-y-2 bg-fundo px-3 pb-3">
+                  {selectedDayEvents.map((ev) => {
+                    const color = categoryColor(ev.category_id);
+                    return (
+                      <li key={ev.id}>
+                        <button
+                          type="button"
+                          onClick={() => setModal({ event: ev })}
+                          className="flex w-full items-center gap-3 rounded-md border border-linha bg-white p-3 text-left shadow-sm transition-[background-color,transform] duration-200 ease-standard active:scale-[0.98] active:duration-100"
+                        >
+                          <EventDateBlock color={color} day={Number(ev.start_date.split('-')[2])} secondary={dateBlockSecondary(ev)} />
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate font-medium text-noite">{ev.title}</p>
+                            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-texto-suave">
+                              {categories.find((c) => c.id === ev.category_id) && (
+                                <span className="flex items-center gap-1">
+                                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
+                                  {categories.find((c) => c.id === ev.category_id)?.name}
+                                </span>
+                              )}
+                              {ev.start_date !== ev.end_date && <span>{formatShort(ev.start_date)} a {formatShort(ev.end_date)}</span>}
+                              {ev.start_time && <span>{ev.start_time.slice(0, 5)}</span>}
+                            </div>
+                          </div>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+
+              {editable && selectedDate && (
+                <div className="sticky bottom-0 border-t border-linha bg-white px-4 py-3">
+                  <Button variant="primary" className="w-full" onClick={() => openDayCreate(selectedDate)}>
+                    <IconPlus width={18} height={18} />
+                    Novo evento em {formatShort(selectedDate)}
+                  </Button>
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* Celular: grade compacta + agenda do dia selecionado */}
-          <div
-            key={`mobile-${year}-${month0}`}
-            className={`flex flex-1 flex-col md:hidden ${direction === 1 ? 'animate-shift-in-right' : 'animate-shift-in-left'}`}
-            onTouchStart={onTouchStart}
-            onTouchEnd={onTouchEnd}
-          >
-            <div className="grid grid-cols-7 text-center text-[11px] font-semibold text-texto-suave">
-              {WEEKDAY_LETTERS.map((w, i) => (
-                <div key={i} className="py-1">
-                  {w}
-                </div>
-              ))}
-            </div>
-            <div className="grid grid-cols-7 gap-0.5 px-2">
-              {matrix.flat().map((cell) => {
-                const isToday = cell.iso === today;
-                const isSelected = cell.iso === selectedDate;
-                const dayEvents = eventsOn(cell.iso);
-                const colors = (() => {
-                  const out: string[] = [];
-                  const seen = new Set<string>();
-                  for (const ev of dayEvents) {
-                    if (!ev.category_id || seen.has(ev.category_id)) continue;
-                    seen.add(ev.category_id);
-                    out.push(categoryColor(ev.category_id));
-                    if (out.length === 3) break;
-                  }
-                  return out;
-                })();
-                return (
-                  <button
-                    key={cell.iso}
-                    type="button"
-                    onClick={() => selectMobileDay(cell.iso, isSelected)}
-                    aria-pressed={isSelected}
-                    className={`flex h-12 flex-col items-center justify-center gap-0.5 rounded-sm transition-colors duration-200 ease-standard ${
-                      isSelected ? 'bg-fundo' : ''
-                    } ${cell.inMonth ? '' : 'opacity-40'}`}
-                  >
-                    <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium text-noite ${isToday ? 'ring-2 ring-sol' : ''}`}>
-                      {cell.day}
-                    </span>
-                    <span className="flex h-1 gap-0.5">
-                      {colors.map((c, i) => (
-                        <span key={i} className="h-1 w-1 rounded-full" style={{ backgroundColor: c }} />
-                      ))}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-2 flex-1 border-t border-linha">
-              <p className="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-texto-suave">
-                {selectedDate ? formatShort(selectedDate) : 'Selecione um dia'}
-              </p>
-              {selectedDate && selectedDayEvents.length === 0 && <EmptyState message="Nenhum evento neste dia." />}
-              <ul className="divide-y divide-linha bg-white">
-                {selectedDayEvents.map((ev) => {
-                  const isHoliday = ev.type === 'feriado';
-                  const color = categoryColor(ev.category_id);
-                  const { text } = categoryTint(color);
+          {/* Próximos eventos: só em telas bem largas, ao lado do calendário */}
+          <aside className="hidden w-72 shrink-0 border-l border-linha bg-white p-4 lg:block">
+            <h2 className="mb-3 text-sm font-semibold text-noite">Próximos eventos</h2>
+            {proximosPainel.length === 0 ? (
+              <EmptyState variant="dashed" message="Nenhum evento futuro." />
+            ) : (
+              <ul className="space-y-2">
+                {proximosPainel.map((ev) => {
+                  const cat = categories.find((c) => c.id === ev.category_id);
                   return (
                     <li key={ev.id}>
                       <button
                         type="button"
                         onClick={() => setModal({ event: ev })}
-                        className="flex w-full flex-col gap-1 px-4 py-3 text-left transition-[background-color,transform] duration-200 ease-standard active:scale-[0.98] active:bg-fundo active:duration-100"
+                        className="flex w-full items-center gap-3 rounded-sm p-2 text-left transition-colors duration-200 ease-standard hover:bg-fundo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul"
                       >
-                        <span className="font-medium text-noite">{ev.title}</span>
-                        <span className="flex items-center gap-2 text-xs text-texto-suave">
-                          <span className="flex items-center gap-1" style={{ color: isHoliday ? text : undefined }}>
-                            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
-                            {categories.find((c) => c.id === ev.category_id)?.name ?? 'Sem categoria'}
-                          </span>
-                          {ev.start_time && <span>{ev.start_time.slice(0, 5)}</span>}
-                        </span>
+                        <EventDateBlock
+                          color={cat?.color ?? NEUTRAL_COLOR}
+                          day={Number(ev.start_date.split('-')[2])}
+                          secondary={dateBlockSecondary(ev)}
+                          size="sm"
+                        />
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-noite">{ev.title}</p>
+                          {cat && <p className="truncate text-xs text-texto-suave">{cat.name}</p>}
+                        </div>
                       </button>
                     </li>
                   );
                 })}
               </ul>
-            </div>
-
-            {editable && selectedDate && (
-              <div className="sticky bottom-0 border-t border-linha bg-white px-4 py-3">
-                <Button variant="primary" className="w-full" onClick={() => openDayCreate(selectedDate)}>
-                  <IconPlus width={18} height={18} />
-                  Novo evento em {formatShort(selectedDate)}
-                </Button>
-              </div>
             )}
-          </div>
-        </>
+          </aside>
+        </div>
       )}
 
       {modal && (

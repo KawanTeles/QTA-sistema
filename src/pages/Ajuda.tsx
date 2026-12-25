@@ -33,7 +33,7 @@ export default function Ajuda() {
         <section>
           <h2 className="mb-1 text-sm font-semibold text-noite">Categorias e feriados</h2>
           <p className="text-sm text-texto-suave">
-            Cada categoria aparece sempre com a mesma cor em fundo suave, nunca só pela cor — o nome está sempre visível.
+            Cada categoria aparece sempre com a mesma cor em fundo suave, nunca só pela cor: o nome está sempre visível.
             Feriados e datas comemorativas aparecem com um destaque mais discreto que as atividades.
           </p>
         </section>

@@ -79,7 +79,7 @@ export function CategoriesSection() {
               onBlur={(e) => {
                 if (e.target.value.trim() && e.target.value !== c.name) handleRename(c.id, e.target.value.trim());
               }}
-              className="h-10 min-w-0 flex-1 rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite"
+              className="h-10 min-w-0 flex-1 rounded-sm border border-campo-borda bg-campo px-3 text-sm text-noite outline-none focus:border-azul"
             />
             <div className="shrink-0">
               <CategoryChip name={c.name} color={c.color} />
@@ -88,7 +88,7 @@ export function CategoriesSection() {
               type="button"
               onClick={() => setToDelete(c.id)}
               aria-label={`Excluir ${c.name}`}
-              className="flex h-10 w-10 shrink-0 items-center justify-center text-texto-suave transition-colors duration-200 ease-standard hover:text-brasa focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol"
+              className="flex h-10 w-10 shrink-0 items-center justify-center text-texto-suave transition-colors duration-200 ease-standard hover:text-brasa focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul"
             >
               <IconTrash width={18} height={18} />
             </button>
@@ -109,7 +109,7 @@ export function CategoriesSection() {
           onChange={(e) => setNewName(e.target.value)}
           placeholder="Nova categoria"
           aria-label="Nome da nova categoria"
-          className="h-10 min-w-0 max-w-xs flex-1 rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite"
+          className="h-10 min-w-0 max-w-xs flex-1 rounded-sm border border-campo-borda bg-campo px-3 text-sm text-noite outline-none focus:border-azul"
         />
         <Button variant="secondary" onClick={handleCreate}>
           Adicionar

@@ -101,3 +101,11 @@ export function categoryTint(hex: string): { bg: string; text: string; dot: stri
     dot: hex,
   };
 }
+
+const WHITE: RGB = { r: 255, g: 255, b: 255 };
+
+/** Cor sólida da categoria (chip selecionado, faixa de feriado) -> branco ou noite, o que garantir contraste >= 4.5:1. */
+export function onSolidText(hex: string): string {
+  const rgb = hexToRgb(hex);
+  return contrastRatio(WHITE, rgb) >= MIN_CONTRAST ? '#FFFFFF' : '#0D1C1B';
+}

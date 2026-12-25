@@ -33,7 +33,7 @@ export function GeneralSection() {
     }
   }
 
-  const fieldClass = 'h-11 w-full rounded-sm border border-linha px-3 text-base text-noite outline-none focus:border-noite';
+  const fieldClass = 'h-11 w-full rounded-sm border border-campo-borda bg-campo px-3 text-base text-noite outline-none focus:border-azul';
 
   return (
     <div className="space-y-5 px-4 py-4">

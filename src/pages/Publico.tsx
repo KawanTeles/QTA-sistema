@@ -2,7 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { fetchPublicCalendar, type PublicCalendarData, type PublicEvent } from '../lib/api/publicCalendar';
 import { Skeleton, EmptyState, ErrorState } from '../components/States';
-import { MONTH_NAMES, formatRange } from '../lib/dateUtils';
+import { EventDateBlock } from '../components/EventDateBlock';
+import { MONTH_NAMES, weekdayShortOf } from '../lib/dateUtils';
+
+const NEUTRAL_COLOR = '#52605E';
 
 export default function Publico() {
   const { token } = useParams<{ token: string }>();
@@ -37,11 +40,16 @@ export default function Publico() {
     return ids.map((id) => data?.responsibles.find((r) => r.id === id)?.name).filter(Boolean) as string[];
   }
 
+  function dateBlockSecondary(ev: PublicEvent) {
+    if (ev.start_date === ev.end_date) return weekdayShortOf(ev.start_date);
+    return `a ${Number(ev.end_date.split('-')[2])}`;
+  }
+
   return (
     <div className="min-h-[100dvh] bg-fundo">
-      <header className="border-b border-linha bg-noite px-4 py-4 md:bg-white">
+      <header className="rounded-b-xl border-b border-linha bg-noite px-4 py-4 md:rounded-none md:bg-white">
         <h1 className="break-words text-xl font-semibold text-white md:text-noite">{data?.settings?.name ?? 'QTA'}</h1>
-        <p className="mt-1 text-sm text-white/70 md:text-texto-suave">Calendário — somente leitura</p>
+        <p className="mt-1 text-sm text-sobre-suave md:text-texto-suave">Calendário · somente leitura</p>
       </header>
 
       {loading && <Skeleton lines={6} />}
@@ -62,21 +70,25 @@ export default function Publico() {
                       const cat = categoryOf(ev.category_id);
                       const names = responsibleNames(ev.responsible_ids);
                       return (
-                        <li key={ev.id} className="px-4 py-3">
-                          <div className="flex items-center justify-between gap-3">
+                        <li key={ev.id} className="flex items-center gap-3 px-4 py-3">
+                          <EventDateBlock
+                            color={cat?.color ?? NEUTRAL_COLOR}
+                            day={Number(ev.start_date.split('-')[2])}
+                            secondary={dateBlockSecondary(ev)}
+                          />
+                          <div className="min-w-0 flex-1">
                             <span className="font-medium text-noite">{ev.title}</span>
-                            <span className="shrink-0 text-sm text-texto-suave">{formatRange(ev.start_date, ev.end_date)}</span>
-                          </div>
-                          <div className="flex flex-wrap items-center gap-2 text-xs text-texto-suave">
-                            {cat && (
-                              <span className="flex items-center gap-1">
-                                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: cat.color }} />
-                                {cat.name}
-                              </span>
-                            )}
-                            {ev.start_time && <span>{ev.start_time.slice(0, 5)}</span>}
-                            {ev.location && <span>{ev.location}</span>}
-                            {names.length > 0 && <span>{names.join(', ')}</span>}
+                            <div className="flex flex-wrap items-center gap-2 text-xs text-texto-suave">
+                              {cat && (
+                                <span className="flex items-center gap-1">
+                                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: cat.color }} />
+                                  {cat.name}
+                                </span>
+                              )}
+                              {ev.start_time && <span>{ev.start_time.slice(0, 5)}</span>}
+                              {ev.location && <span>{ev.location}</span>}
+                              {names.length > 0 && <span>{names.join(', ')}</span>}
+                            </div>
                           </div>
                         </li>
                       );

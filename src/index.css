@@ -39,12 +39,13 @@ body {
 }
 
 /* Foco visível em todo campo nativo (input/select/textarea), mesmo nos que só
-   definem focus:border-noite — cobre a tela inteira sem precisar repetir a
-   classe em cada formulário. */
+   definem focus:border-azul — cobre a tela inteira sem precisar repetir a
+   classe em cada formulário. Azul (não âmbar): o âmbar fica reservado para
+   ação principal/seleção, o foco de teclado usa a cor própria do spec. */
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid theme('colors.sol');
+  outline: 2px solid theme('colors.azul');
   outline-offset: 1px;
 }
 

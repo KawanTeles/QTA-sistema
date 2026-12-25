@@ -14,7 +14,7 @@ export function CategoryLegend({ categories }: { categories: Category[] }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex items-center gap-1 py-1 text-xs font-semibold uppercase tracking-wide text-texto-suave focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol"
+        className="flex items-center gap-1 py-1 text-xs font-semibold uppercase tracking-wide text-texto-suave focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul"
       >
         Legenda
         <IconChevronRight

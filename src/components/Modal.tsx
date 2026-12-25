@@ -16,6 +16,8 @@ interface ModalProps {
    * na hora. onClose só é chamado de verdade depois dos 150ms da saída.
    */
   closing?: boolean;
+  /** Faixa fina âmbar no topo do painel — usada no modal de evento, para destacar a ação de criar/editar. */
+  accent?: boolean;
 }
 
 /**
@@ -26,7 +28,7 @@ interface ModalProps {
  * quebrando "fixed inset-0" se o modal nascer dentro dela. O portal evita
  * esse problema por completo, não importa o que exista entre ele e o body.
  */
-export function Modal({ title, onClose, children, footer, closing: externalClosing }: ModalProps) {
+export function Modal({ title, onClose, children, footer, closing: externalClosing, accent }: ModalProps) {
   const [shown, setShown] = useState(false);
   const [internalClosing, setInternalClosing] = useState(false);
   const [viewportHeight, setViewportHeight] = useState<number | null>(null);
@@ -107,6 +109,7 @@ export function Modal({ title, onClose, children, footer, closing: externalClosi
           visible ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-3 scale-[0.98] opacity-0'
         }`}
       >
+        {accent && <div className="h-1 shrink-0 rounded-t-md bg-sol" aria-hidden="true" />}
         <div className="flex shrink-0 items-center justify-between border-b border-linha px-5 py-4">
           <h2 className="text-lg font-semibold text-noite">{title}</h2>
           <IconButton onClick={() => setInternalClosing(true)} aria-label="Fechar">

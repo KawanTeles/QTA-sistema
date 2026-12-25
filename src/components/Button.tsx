@@ -27,7 +27,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button
       ref={ref}
       type={type}
-      className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-sm px-4 text-sm font-semibold transition-[color,background-color,border-color,transform] duration-200 ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol focus-visible:ring-offset-2 ${PRESS_FEEDBACK} disabled:cursor-not-allowed disabled:opacity-60 ${VARIANT_CLASS[variant]} ${className}`}
+      className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-sm px-4 text-sm font-semibold transition-[color,background-color,border-color,transform] duration-200 ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul focus-visible:ring-offset-2 ${PRESS_FEEDBACK} disabled:cursor-not-allowed disabled:opacity-60 ${VARIANT_CLASS[variant]} ${className}`}
       {...props}
     />
   );
@@ -42,7 +42,7 @@ export const IconButton = forwardRef<HTMLButtonElement, ButtonProps>(function Ic
     <button
       ref={ref}
       type={type}
-      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-sm transition-[color,background-color,border-color,transform] duration-200 ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol focus-visible:ring-offset-2 ${PRESS_FEEDBACK} disabled:cursor-not-allowed disabled:opacity-60 ${VARIANT_CLASS[variant]} ${className}`}
+      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-sm transition-[color,background-color,border-color,transform] duration-200 ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul focus-visible:ring-offset-2 ${PRESS_FEEDBACK} disabled:cursor-not-allowed disabled:opacity-60 ${VARIANT_CLASS[variant]} ${className}`}
       {...props}
     />
   );

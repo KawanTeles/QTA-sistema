@@ -7,7 +7,7 @@ function base(props: SVGProps<SVGSVGElement>) {
     viewBox: '0 0 24 24',
     fill: 'none',
     stroke: 'currentColor',
-    strokeWidth: 1.6,
+    strokeWidth: 1.75,
     strokeLinecap: 'round' as const,
     strokeLinejoin: 'round' as const,
     'aria-hidden': true,
@@ -236,6 +236,24 @@ export function IconHelp(props: SVGProps<SVGSVGElement>) {
       <circle cx="12" cy="12" r="9" />
       <path d="M9.3 9a2.7 2.7 0 0 1 5.3.6c0 1.8-2.4 2-2.4 3.7" />
       <path d="M12 17h.01" />
+    </svg>
+  );
+}
+
+export function IconClock(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.5v5l3.5 2" />
+    </svg>
+  );
+}
+
+export function IconLock(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base(props)}>
+      <rect x="4" y="11" width="16" height="9" rx="2" />
+      <path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3" />
     </svg>
   );
 }

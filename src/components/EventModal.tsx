@@ -9,7 +9,7 @@ import { createEvent, updateEvent, deleteEvent, type EventWithRelations } from '
 import { createResponsible } from '../lib/api/responsibles';
 import { useAuth } from '../lib/auth';
 import { canEdit } from '../lib/permissions';
-import { IconTrash, IconCopy, IconChevronRight } from './icons';
+import { IconTrash, IconCopy, IconChevronRight, IconPlus } from './icons';
 
 const HOLIDAY_CATEGORY_NAME = 'Feriado/data comemorativa';
 
@@ -36,6 +36,7 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
   const [responsibleIds, setResponsibleIds] = useState<string[]>(event?.responsible_ids ?? []);
   const [notes, setNotes] = useState(event?.notes ?? '');
   const [newResponsibleName, setNewResponsibleName] = useState('');
+  const [addingResponsible, setAddingResponsible] = useState(false);
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,6 +61,7 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
     await reload();
     setResponsibleIds((prev) => [...prev, created.id]);
     setNewResponsibleName('');
+    setAddingResponsible(false);
   }
 
   function buildInput() {
@@ -145,13 +147,14 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
 
   const isEditing = Boolean(event) && !isNew;
   const fieldClass =
-    'h-11 w-full rounded-sm border border-linha px-3 text-base text-noite outline-none focus:border-noite disabled:bg-fundo disabled:text-texto-suave';
+    'h-11 w-full rounded-sm border border-campo-borda bg-campo px-3 text-base text-noite outline-none focus:border-azul disabled:bg-fundo disabled:text-texto-suave';
 
   return (
     <Modal
       title={readOnly ? 'Detalhes do evento' : isEditing ? 'Editar evento' : 'Novo evento'}
       onClose={onClose}
       closing={closing}
+      accent={!readOnly}
       footer={
         readOnly ? (
           <div className="flex justify-end">
@@ -216,6 +219,7 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
                   color={c.color}
                   active={active}
                   disabled={readOnly}
+                  selectedStyle="solid"
                   onClick={() => setCategoryId(active ? null : c.id)}
                 />
               );
@@ -257,8 +261,21 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
         </div>
 
         <div>
-          <p className="mb-1.5 text-sm font-medium text-noite">Responsáveis</p>
+          <p className="mb-1.5 text-sm font-medium text-noite">
+            Responsável <span className="font-normal text-texto-suave">(opcional)</span>
+          </p>
           <div className="flex flex-wrap gap-2">
+            {!readOnly && (
+              <button
+                type="button"
+                onClick={() => setResponsibleIds([])}
+                className={`min-h-[44px] rounded-sm border px-3 text-xs font-medium transition-colors duration-200 ease-standard ${
+                  responsibleIds.length === 0 ? 'border-noite text-noite' : 'border-linha text-texto-suave'
+                }`}
+              >
+                Sem responsável
+              </button>
+            )}
             {responsibles.map((r) => {
               const active = responsibleIds.includes(r.id);
               if (readOnly && !active) return null;
@@ -268,7 +285,7 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
                   type="button"
                   disabled={readOnly}
                   onClick={() => toggleResponsible(r.id)}
-                  className={`min-h-[44px] rounded-sm border px-3 text-xs font-medium disabled:opacity-60 ${
+                  className={`min-h-[44px] rounded-sm border px-3 text-xs font-medium transition-colors duration-200 ease-standard disabled:opacity-60 ${
                     active ? 'border-noite text-noite' : 'border-linha text-texto-suave'
                   }`}
                 >
@@ -277,10 +294,21 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
               );
             })}
             {readOnly && responsibleIds.length === 0 && <span className="text-sm text-texto-suave">Nenhum responsável.</span>}
+            {!readOnly && !addingResponsible && (
+              <button
+                type="button"
+                onClick={() => setAddingResponsible(true)}
+                className="flex min-h-[44px] items-center gap-1 rounded-sm border border-dashed border-azul px-3 text-xs font-semibold text-azul transition-colors duration-200 ease-standard hover:bg-azul/5"
+              >
+                <IconPlus width={14} height={14} />
+                Adicionar
+              </button>
+            )}
           </div>
-          {!readOnly && (
+          {!readOnly && addingResponsible && (
             <div className="mt-2 flex gap-2">
               <input
+                autoFocus
                 value={newResponsibleName}
                 onChange={(e) => setNewResponsibleName(e.target.value)}
                 onKeyDown={(e) => {
@@ -289,17 +317,13 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
                     handleAddResponsible();
                   }
                 }}
-                placeholder="Adicionar novo responsável"
+                placeholder="Nome do responsável"
                 aria-label="Nome do novo responsável"
-                className="h-11 flex-1 rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite"
+                className="h-11 flex-1 rounded-sm border border-campo-borda bg-campo px-3 text-sm text-noite outline-none focus:border-azul"
               />
-              <button
-                type="button"
-                onClick={handleAddResponsible}
-                className="min-h-[44px] rounded-sm border border-linha px-3 text-sm font-medium text-noite"
-              >
-                Adicionar
-              </button>
+              <Button variant="primary" onClick={handleAddResponsible}>
+                OK
+              </Button>
             </div>
           )}
         </div>
@@ -309,7 +333,7 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
             type="button"
             onClick={() => setMoreOpen((v) => !v)}
             aria-expanded={moreOpen}
-            className="flex items-center gap-1 text-sm font-medium text-noite focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol"
+            className="flex items-center gap-1 text-sm font-medium text-noite focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul"
           >
             <IconChevronRight width={16} height={16} className={`transition-transform duration-200 ease-standard ${moreOpen ? 'rotate-90' : ''}`} />
             Mais detalhes
@@ -349,7 +373,7 @@ export function EventModal({ event, initialDate, onClose, onSaved }: EventModalP
                   disabled={readOnly}
                   onChange={(e) => setNotes(e.target.value)}
                   rows={3}
-                  className="w-full rounded-sm border border-linha px-3 py-2 text-base text-noite outline-none focus:border-noite disabled:bg-fundo disabled:text-texto-suave"
+                  className="w-full rounded-sm border border-campo-borda bg-campo px-3 py-2 text-base text-noite outline-none focus:border-azul disabled:bg-fundo disabled:text-texto-suave"
                 />
               </div>
             </div>

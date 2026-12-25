@@ -59,7 +59,7 @@ export function ResponsiblesSection() {
               onBlur={(e) => {
                 if (e.target.value.trim() && e.target.value !== r.name) handleRename(r.id, e.target.value.trim());
               }}
-              className="h-10 min-w-0 flex-1 rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite"
+              className="h-10 min-w-0 flex-1 rounded-sm border border-campo-borda bg-campo px-3 text-sm text-noite outline-none focus:border-azul"
             />
             <button
               type="button"
@@ -80,7 +80,7 @@ export function ResponsiblesSection() {
           onChange={(e) => setNewName(e.target.value)}
           placeholder="Novo responsável"
           aria-label="Nome do novo responsável"
-          className="h-10 min-w-0 max-w-xs flex-1 rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite"
+          className="h-10 min-w-0 max-w-xs flex-1 rounded-sm border border-campo-borda bg-campo px-3 text-sm text-noite outline-none focus:border-azul"
         />
         <Button variant="secondary" onClick={handleCreate}>
           Adicionar

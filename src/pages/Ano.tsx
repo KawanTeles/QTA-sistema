@@ -66,6 +66,7 @@ export default function Ano() {
           {MONTH_NAMES.map((name, month0) => {
             const matrix = buildMonthMatrix(year, month0);
             const count = monthEventCount(month0);
+            const isCurrentMonth = year === new Date().getFullYear() && month0 === new Date().getMonth();
             return (
               <div
                 key={month0}
@@ -78,10 +79,15 @@ export default function Ano() {
                     navigate(`/mes?y=${year}&m=${month0}`);
                   }
                 }}
-                className="cursor-pointer rounded-md border border-linha bg-white p-3 transition-colors duration-200 ease-standard hover:border-noite focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol"
+                className={`cursor-pointer rounded-md border bg-white p-3 transition-colors duration-200 ease-standard hover:border-noite focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul ${
+                  isCurrentMonth ? 'border-sol bg-sol/5' : 'border-linha'
+                }`}
               >
                 <div className="mb-2 flex items-baseline justify-between gap-2">
-                  <span className="text-sm font-semibold text-noite">{name}</span>
+                  <span className="text-sm font-semibold text-noite">
+                    {name}
+                    {isCurrentMonth && <span className="ml-1.5 text-[10px] font-semibold uppercase tracking-wide text-sol">Atual</span>}
+                  </span>
                   {count > 0 && (
                     <span className="text-[11px] text-texto-suave">
                       {count} {count === 1 ? 'evento' : 'eventos'}

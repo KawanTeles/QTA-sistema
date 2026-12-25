@@ -6,6 +6,7 @@ interface FiltersValue {
   setSearch: (v: string) => void;
   categoryIds: string[];
   toggleCategory: (id: string) => void;
+  clearCategories: () => void;
   responsibleIds: string[];
   toggleResponsible: (id: string) => void;
   showHolidays: boolean;
@@ -24,6 +25,7 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
 
   const toggleCategory = (id: string) =>
     setCategoryIds((prev) => (prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]));
+  const clearCategories = () => setCategoryIds([]);
   const toggleResponsible = (id: string) =>
     setResponsibleIds((prev) => (prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]));
   const clear = () => {
@@ -41,6 +43,7 @@ export function FiltersProvider({ children }: { children: ReactNode }) {
       setSearch,
       categoryIds,
       toggleCategory,
+      clearCategories,
       responsibleIds,
       toggleResponsible,
       showHolidays,

@@ -14,7 +14,7 @@ function publicURL(token: string) {
   return `${window.location.origin}/c/${token}`;
 }
 
-const fieldClass = 'h-11 w-full rounded-sm border border-linha px-3 text-sm text-noite outline-none focus:border-noite';
+const fieldClass = 'h-11 w-full rounded-sm border border-campo-borda bg-campo px-3 text-sm text-noite outline-none focus:border-azul';
 
 export default function Compartilhar() {
   const { categories, responsibles } = useReferenceData();
@@ -166,7 +166,7 @@ export default function Compartilhar() {
                         href={whatsappLink(link.token)}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-linha px-4 text-sm font-semibold text-noite transition-colors duration-200 ease-standard hover:bg-fundo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sol focus-visible:ring-offset-2"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-linha px-4 text-sm font-semibold text-noite transition-colors duration-200 ease-standard hover:bg-fundo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul focus-visible:ring-offset-2"
                       >
                         WhatsApp
                       </a>

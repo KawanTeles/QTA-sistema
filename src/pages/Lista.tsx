@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { FilterBar } from '../components/FilterBar';
 import { PageHeader } from '../components/PageHeader';
 import { Button } from '../components/Button';
-import { CategoryLegend } from '../components/CategoryLegend';
+import { EventDateBlock } from '../components/EventDateBlock';
 import { Skeleton, EmptyState, ErrorState } from '../components/States';
 import { EventModal } from '../components/EventModal';
 import { useEvents } from '../lib/eventsStore';
@@ -11,13 +12,13 @@ import { useSettings } from '../lib/settingsStore';
 import { useFilters, applyFilters } from '../lib/filters';
 import { useAuth } from '../lib/auth';
 import { canEdit } from '../lib/permissions';
-import { categoryTint } from '../lib/color';
 import { MONTH_NAMES, formatRangeShort, weekdayShortOf, todayISO } from '../lib/dateUtils';
 import { IconPlus } from '../components/icons';
 import { MOTION } from '../lib/motion';
 import type { EventWithRelations } from '../lib/api/events';
 
 const MAX_PROXIMOS = 5;
+const NEUTRAL_COLOR = '#52605E';
 
 export default function Lista() {
   const { events, loading, error, reload } = useEvents();
@@ -26,6 +27,23 @@ export default function Lista() {
   const filters = useFilters();
   const { role } = useAuth();
   const [editing, setEditing] = useState<EventWithRelations | null | 'new'>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Atalho vindo do botão "Novo evento" do topo ou do botão flutuante (AppShell),
+  // ambos navegam para cá com ?novo=1.
+  useEffect(() => {
+    if (searchParams.get('novo') === '1' && canEdit(role)) {
+      setEditing('new');
+      setSearchParams(
+        (prev) => {
+          prev.delete('novo');
+          return prev;
+        },
+        { replace: true },
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, role]);
 
   const year = settings?.year ?? new Date().getFullYear();
   const today = todayISO();
@@ -59,6 +77,12 @@ export default function Lista() {
     return ids.map((id) => responsibles.find((r) => r.id === id)?.name).filter(Boolean) as string[];
   }
 
+  /** "a N" para eventos de vários dias, ou a sigla do dia da semana para eventos de um dia só. */
+  function dateBlockSecondary(ev: EventWithRelations) {
+    if (ev.start_date === ev.end_date) return weekdayShortOf(ev.start_date);
+    return `a ${Number(ev.end_date.split('-')[2])}`;
+  }
+
   return (
     <div className="flex min-h-full flex-col">
       <PageHeader
@@ -73,8 +97,7 @@ export default function Lista() {
           )
         }
       />
-      <FilterBar resultCount={filtered.length} />
-      <CategoryLegend categories={categories} />
+      <FilterBar resultCount={filtered.length} inlineCategories />
 
       {loading && <Skeleton lines={6} />}
       {error && <ErrorState message={error} />}
@@ -101,21 +124,19 @@ export default function Lista() {
             </section>
           )}
 
-          {byMonth.every((g) => g.length === 0) &&
-            (events.length === 0 ? (
-              <EmptyState message="Seu QTA está vazio. Toque em + para adicionar o primeiro evento." />
-            ) : (
-              <EmptyState message="Nenhum evento encontrado." />
-            ))}
-          {(() => {
-            let globalIndex = -1;
-            return byMonth.map(
-              (group, monthIdx) =>
-                group.length > 0 && (
-                  <section key={monthIdx}>
-                    <h2 className="sticky top-0 z-10 bg-fundo px-4 py-2 text-sm font-semibold uppercase tracking-wide text-texto-suave">
-                      {MONTH_NAMES[monthIdx]} de {year}
-                    </h2>
+          {events.length === 0 ? (
+            <EmptyState message="Seu QTA está vazio. Toque em + para adicionar o primeiro evento." />
+          ) : (
+            (() => {
+              let globalIndex = -1;
+              return byMonth.map((group, monthIdx) => (
+                <section key={monthIdx}>
+                  <h2 className="sticky top-0 z-10 bg-fundo px-4 py-2 text-sm font-semibold uppercase tracking-wide text-texto-suave">
+                    {MONTH_NAMES[monthIdx]} de {year}
+                  </h2>
+                  {group.length === 0 ? (
+                    <EmptyState variant="dashed" message={`Nada marcado em ${MONTH_NAMES[monthIdx].toLowerCase()}.`} />
+                  ) : (
                     <ul className="divide-y divide-linha bg-white">
                       {group.map((ev) => {
                         globalIndex++;
@@ -124,7 +145,6 @@ export default function Lista() {
                         const names = responsibleNames(ev.responsible_ids);
                         const isPast = ev.end_date < today;
                         const isNext = ev.id === proximoId;
-                        const [, , dayNum] = ev.start_date.split('-');
                         return (
                           <li
                             key={ev.id}
@@ -134,59 +154,45 @@ export default function Lista() {
                             <button
                               type="button"
                               onClick={() => setEditing(ev)}
-                              className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-[opacity,background-color,transform] duration-200 ease-standard active:scale-[0.98] active:bg-fundo active:duration-100 ${
+                              className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-[opacity,background-color,transform] duration-200 ease-standard active:scale-[0.98] active:bg-fundo active:duration-100 ${
                                 isPast ? 'opacity-50' : ''
                               }`}
                             >
-                            <div className="flex w-10 shrink-0 flex-col items-center pt-0.5">
-                              <span className="text-xl font-semibold leading-none text-noite">{Number(dayNum)}</span>
-                              <span className="mt-0.5 text-[10px] uppercase text-texto-leve">{weekdayShortOf(ev.start_date)}</span>
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="font-medium text-noite">{ev.title}</span>
-                                {isNext && (
-                                  <span className="rounded-sm bg-sol px-1.5 py-0.5 text-[10px] font-semibold text-noite">Próximo</span>
-                                )}
+                              <EventDateBlock
+                                color={cat?.color ?? NEUTRAL_COLOR}
+                                day={Number(ev.start_date.split('-')[2])}
+                                secondary={dateBlockSecondary(ev)}
+                              />
+                              <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="font-medium text-noite">{ev.title}</span>
+                                  {isNext && (
+                                    <span className="rounded-sm bg-sol px-1.5 py-0.5 text-[10px] font-semibold text-noite">Próximo</span>
+                                  )}
+                                </div>
+                                <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-texto-suave">
+                                  {cat && (
+                                    <span className="flex items-center gap-1">
+                                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: cat.color }} />
+                                      {cat.name}
+                                    </span>
+                                  )}
+                                  {ev.start_time && <span>{ev.start_time.slice(0, 5)}</span>}
+                                  {ev.location && <span>{ev.location}</span>}
+                                  {names.length > 0 && <span>{names.join(', ')}</span>}
+                                </div>
                               </div>
-                              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-texto-suave">
-                                {cat &&
-                                  (() => {
-                                    const { text } = categoryTint(cat.color);
-                                    return (
-                                      <span className="flex items-center gap-1" style={{ color: ev.type === 'feriado' ? text : undefined }}>
-                                        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: cat.color }} />
-                                        {cat.name}
-                                      </span>
-                                    );
-                                  })()}
-                                {ev.start_date !== ev.end_date && <span>{formatRangeShort(ev.start_date, ev.end_date)}</span>}
-                                {ev.start_time && <span>{ev.start_time.slice(0, 5)}</span>}
-                                {ev.location && <span>{ev.location}</span>}
-                                {names.length > 0 && <span>{names.join(', ')}</span>}
-                              </div>
-                            </div>
-                          </button>
-                        </li>
-                      );
-                    })}
+                            </button>
+                          </li>
+                        );
+                      })}
                     </ul>
-                  </section>
-                )
-            );
-          })()}
+                  )}
+                </section>
+              ));
+            })()
+          )}
         </div>
-      )}
-
-      {canEdit(role) && (
-        <button
-          type="button"
-          onClick={() => setEditing('new')}
-          aria-label="Novo evento"
-          className="fixed bottom-24 right-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-sol text-noite shadow-sm transition-transform duration-200 ease-standard hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-noite focus-visible:ring-offset-2 md:hidden"
-        >
-          <IconPlus width={24} height={24} />
-        </button>
       )}
 
       {editing && (
